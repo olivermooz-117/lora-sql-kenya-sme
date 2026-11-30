@@ -1,9 +1,27 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
+*.pyo
 .DS_Store
 *.ipynb_checkpoints
+.env
+.idea/
+.vscode/
+
+# Generated data & models
 data/raw/*
 !data/raw/.gitkeep
-experiments/results/*.json
+experiments/results/*
+!experiments/results/.gitkeep
+adapters/
+outputs/
+wandb/
+*.log
+*.pt
+*.bin
+*.safetensors
+
+# Keep placeholders
+!data/raw/.gitkeep
 !experiments/results/.gitkeep

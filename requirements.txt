@@ -1,10 +1,17 @@
-torch>=2.4.0
+# CPU-friendly stack for ThinkPad X390 Yoga (no discrete GPU)
+# Install torch first for your platform: https://pytorch.org (CPU version)
+
+torch>=2.2.0
 transformers>=4.46.0
 datasets>=3.0.0
 peft>=0.13.0
 trl>=0.12.0
-bitsandbytes>=0.44.0
 accelerate>=1.0.0
 sqlparse>=0.5.0
 pandas>=2.0.0
 scikit-learn>=1.5.0
+tqdm>=4.66.0
+numpy>=1.26.0
+
+# Optional (GPU only – skip on pure CPU ThinkPad):
+# bitsandbytes>=0.44.0
