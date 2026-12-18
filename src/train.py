@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""CPU-friendly LoRA supervised fine-tuning for Kenyan SME text-to-SQL."""
+"""CPU-friendly LoRA supervised fine-tuning for Kenyan SME text-to-SQL.
+Compatible with TRL 1.19.x
+"""
 
 import argparse
 import json
@@ -35,7 +37,6 @@ def load_data(path: str, max_samples: int | None = None):
             raise ValueError(f"Invalid training example: {example}")
 
         prompts.append(build_prompt(example["question"]))
-        # Keep the end-of-turn token so the model learns to stop
         completions.append(example["sql"].strip() + "<|im_end|>")
 
     return Dataset.from_dict({
@@ -110,7 +111,7 @@ def main():
     print("\nLoading base model on CPU...")
     model = AutoModelForCausalLM.from_pretrained(
         cfg.model_name,
-        torch_dtype=torch.float32,
+        dtype=torch.float32,
         device_map="cpu",
         low_cpu_mem_usage=True,
         trust_remote_code=True,
@@ -133,7 +134,18 @@ def main():
     train_ds = load_data(cfg.train_file, cfg.max_train_samples)
     print(f"\nTraining examples: {len(train_ds)}")
 
-    # SFTConfig (TRL recent API)
+    # Approximate total optimization steps so we can convert warmup_ratio → warmup_steps
+    steps_per_epoch = max(1, len(train_ds) // (
+        cfg.per_device_train_batch_size * cfg.gradient_accumulation_steps
+    ))
+    total_steps = steps_per_epoch * cfg.num_epochs
+    warmup_steps = max(1, int(total_steps * cfg.warmup_ratio))
+
+    print(f"Approx steps/epoch : {steps_per_epoch}")
+    print(f"Total steps        : {total_steps}")
+    print(f"Warmup steps       : {warmup_steps}")
+
+    # SFTConfig – only arguments that exist in TRL 1.19.0
     training_args = SFTConfig(
         output_dir=str(output_dir),
         num_train_epochs=cfg.num_epochs,
@@ -141,7 +153,7 @@ def main():
         gradient_accumulation_steps=cfg.gradient_accumulation_steps,
         learning_rate=cfg.learning_rate,
         weight_decay=cfg.weight_decay,
-        warmup_ratio=cfg.warmup_ratio,
+        warmup_steps=warmup_steps,                 # TRL 1.19 uses this
         logging_steps=cfg.logging_steps,
         logging_first_step=True,
         save_strategy="epoch",
@@ -158,7 +170,7 @@ def main():
         dataloader_pin_memory=False,
         max_grad_norm=1.0,
         max_length=cfg.max_seq_length,
-        completion_only_loss=True,   # critical: only train on the SQL answer
+        completion_only_loss=True,
         packing=False,
         gradient_checkpointing=False,
         remove_unused_columns=False,
@@ -187,12 +199,13 @@ def main():
         "dropout": cfg.lora_dropout,
         "learning_rate": cfg.learning_rate,
         "warmup_ratio": cfg.warmup_ratio,
+        "warmup_steps": warmup_steps,
         "epochs": cfg.num_epochs,
         "training_examples": len(train_ds),
         "max_seq_length": cfg.max_seq_length,
         "completion_only_loss": True,
         "seed": cfg.seed,
-        "train_loss": result.training_loss,
+        "train_loss": float(result.training_loss),
     }
     (output_dir / "training_config.json").write_text(
         json.dumps(metadata, indent=2), encoding="utf-8"
