@@ -16,7 +16,7 @@ from src.prompts import build_prompt
 
 
 def load_data(path: str, max_samples: int | None = None):
-    """Build prompt-completion examples; loss is applied to SQL completion."""
+    """Build prompt-completion examples; loss is applied to SQL completion only."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
 
     if max_samples is not None:
@@ -35,6 +35,7 @@ def load_data(path: str, max_samples: int | None = None):
             raise ValueError(f"Invalid training example: {example}")
 
         prompts.append(build_prompt(example["question"]))
+        # Keep the end-of-turn token so the model learns to stop
         completions.append(example["sql"].strip() + "<|im_end|>")
 
     return Dataset.from_dict({
@@ -44,14 +45,13 @@ def load_data(path: str, max_samples: int | None = None):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument("--model", default=None)
-    parser.add_argument("--r", type=int, default=None)
-    parser.add_argument("--lr", type=float, default=None)
+    parser = argparse.ArgumentParser(description="LoRA fine-tune for Kenyan SME text-to-SQL")
+    parser.add_argument("--model", default=None, help="Base model name or path")
+    parser.add_argument("--r", type=int, default=None, help="LoRA rank")
+    parser.add_argument("--lr", type=float, default=None, help="Learning rate")
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--max-samples", type=int, default=None)
-    parser.add_argument("--output", default=None)
+    parser.add_argument("--output", default=None, help="Output directory for the adapter")
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--warmup-ratio", type=float, default=None)
 
@@ -61,29 +61,23 @@ def main():
 
     if args.model:
         cfg.model_name = args.model
-
     if args.r is not None:
         if args.r < 1:
             raise ValueError("LoRA rank must be positive.")
         cfg.lora_r = args.r
         cfg.lora_alpha = args.r * 2
-
     if args.lr is not None:
         if args.lr <= 0:
             raise ValueError("Learning rate must be positive.")
         cfg.learning_rate = args.lr
-
     if args.epochs is not None:
         if args.epochs < 1:
             raise ValueError("Epochs must be positive.")
         cfg.num_epochs = args.epochs
-
     if args.max_samples is not None:
         cfg.max_train_samples = args.max_samples
-
     if args.output:
         cfg.output_dir = args.output
-
     if args.seed is not None:
         cfg.seed = args.seed
     if args.warmup_ratio is not None:
@@ -107,26 +101,23 @@ def main():
     print("=" * 60)
 
     # Tokenizer
-    tokenizer = AutoTokenizer.from_pretrained(cfg.model_name)
-
+    tokenizer = AutoTokenizer.from_pretrained(cfg.model_name, trust_remote_code=True)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-
     tokenizer.padding_side = "right"
 
-    # Load frozen base model in CPU float32.
-    print("\nLoading base model...")
-
+    # Load frozen base model in CPU float32
+    print("\nLoading base model on CPU...")
     model = AutoModelForCausalLM.from_pretrained(
         cfg.model_name,
-        dtype=torch.float32,
+        torch_dtype=torch.float32,
         device_map="cpu",
         low_cpu_mem_usage=True,
+        trust_remote_code=True,
     )
-
     model.config.use_cache = False
 
-    # Attach trainable LoRA adapters.
+    # Attach trainable LoRA adapters
     lora_config = LoraConfig(
         r=cfg.lora_r,
         lora_alpha=cfg.lora_alpha,
@@ -135,19 +126,14 @@ def main():
         bias="none",
         task_type=TaskType.CAUSAL_LM,
     )
-
     model = get_peft_model(model, lora_config)
     model.print_trainable_parameters()
 
-    # Prepare prompt-completion dataset.
-    train_ds = load_data(
-        cfg.train_file,
-        cfg.max_train_samples,
-    )
-
+    # Prepare prompt-completion dataset
+    train_ds = load_data(cfg.train_file, cfg.max_train_samples)
     print(f"\nTraining examples: {len(train_ds)}")
 
-    # Transformers 5 / TRL 1.x configuration.
+    # SFTConfig (TRL recent API)
     training_args = SFTConfig(
         output_dir=str(output_dir),
         num_train_epochs=cfg.num_epochs,
@@ -155,35 +141,25 @@ def main():
         gradient_accumulation_steps=cfg.gradient_accumulation_steps,
         learning_rate=cfg.learning_rate,
         weight_decay=cfg.weight_decay,
-
-        # In Transformers 5, fractional warmup is expressed here.
-        warmup_steps=cfg.warmup_ratio,
-
+        warmup_ratio=cfg.warmup_ratio,
         logging_steps=cfg.logging_steps,
         logging_first_step=True,
         save_strategy="epoch",
         save_total_limit=2,
-
         fp16=False,
         bf16=False,
         use_cpu=True,
         optim="adamw_torch",
         lr_scheduler_type="cosine",
-
         report_to=cfg.report_to,
         seed=cfg.seed,
         data_seed=cfg.seed,
-
         dataloader_num_workers=0,
         dataloader_pin_memory=False,
         max_grad_norm=1.0,
-
-        # TRL prompt-completion dataset configuration.
         max_length=cfg.max_seq_length,
-        completion_only_loss=True,
+        completion_only_loss=True,   # critical: only train on the SQL answer
         packing=False,
-
-        # CPU training configuration.
         gradient_checkpointing=False,
         remove_unused_columns=False,
     )
@@ -198,11 +174,11 @@ def main():
     print("\nStarting training...")
     result = trainer.train()
 
-    # Save adapter and tokenizer.
+    # Save adapter + tokenizer
     trainer.save_model(str(output_dir))
     tokenizer.save_pretrained(str(output_dir))
 
-    # Preserve the actual experiment configuration.
+    # Save experiment metadata
     metadata = {
         "model": cfg.model_name,
         "method": "LoRA",
@@ -218,16 +194,14 @@ def main():
         "seed": cfg.seed,
         "train_loss": result.training_loss,
     }
-
     (output_dir / "training_config.json").write_text(
-        json.dumps(metadata, indent=2),
-        encoding="utf-8",
+        json.dumps(metadata, indent=2), encoding="utf-8"
     )
 
     print("\n" + "=" * 60)
     print("TRAINING COMPLETED")
-    print(f"Training loss: {result.training_loss:.4f}")
-    print(f"Adapter path : {output_dir}")
+    print(f"Training loss : {result.training_loss:.4f}")
+    print(f"Adapter path  : {output_dir}")
     print("=" * 60)
 
 

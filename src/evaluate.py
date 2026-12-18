@@ -1,187 +1,217 @@
 #!/usr/bin/env python3
 """
-Evaluate a base model or a LoRA adapter on the held-out set.
-Reports Exact Match and Execution Accuracy.
+Evaluate a base model or a LoRA adapter on one or more held-out sets.
+Reports Exact Match, Execution Accuracy (with 95% Wilson intervals) and
+parse/execution failures per split.
 
 Usage:
-  python -m src.evaluate --model Qwen/Qwen2.5-0.5B-Instruct
-  python -m src.evaluate --model adapters/default
-  python -m src.evaluate --model adapters/r8_lr2e4_n400 --out experiments/results/r8.json
+  python -m src.evaluate --model Qwen/Qwen2.5-0.5B-Instruct --out experiments/results/baseline.json
+  python -m src.evaluate --model Qwen/Qwen2.5-0.5B-Instruct --few-shot 5 --out experiments/results/fewshot5.json
+  python -m src.evaluate --model adapters/r8_lr0.0002_n366_s42 --out experiments/results/r8.json
 """
 
 import argparse
 import json
+import math
 import sqlite3
 import sys
+from collections import Counter
 from pathlib import Path
 
-import torch
-from peft import PeftModel
-from transformers import AutoModelForCausalLM, AutoTokenizer
+import sqlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.prompts import build_prompt, SCHEMA_TEXT
+from src.prompts import build_prompt
+
+DB_PATH = "data/raw/sme.db"
+DEFAULT_SPLITS = [
+    "data/raw/held_out.json",
+    "data/raw/held_out_entity.json",
+    "data/raw/held_out_novel.json",
+]
 
 
 def get_db():
-    return sqlite3.connect("data/raw/sme.db")
-
-
-def execute_sql(conn, sql: str):
-    try:
-        sql = sql.strip().rstrip(";") + ";"
-        if not sql.upper().lstrip().startswith("SELECT"):
-            return None
-        cur = conn.cursor()
-        cur.execute(sql)
-        return cur.fetchall()
-    except Exception:
-        return None
+    """Read-only connection: generated SQL can never modify the database."""
+    return sqlite3.connect(Path(DB_PATH).resolve().as_uri() + "?mode=ro", uri=True)
 
 
 def extract_sql(text: str) -> str:
+    """Pull the first SQL statement out of a model completion."""
     text = text.strip()
-    if "```sql" in text:
-        text = text.split("```sql")[1].split("```")[0]
-    elif "```" in text:
-        text = text.split("```")[1].split("```")[0]
-    # take first statement
-    text = text.split(";")[0].strip() + ";"
-    return text
+    if "```" in text:
+        parts = text.split("```")
+        text = parts[1] if len(parts) > 1 else parts[0]
+        if text.lower().startswith("sql"):
+            text = text[3:]
+    statements = sqlparse.split(text.strip())
+    first = statements[0].strip() if statements else text.strip()
+    return first.rstrip(";").strip() + ";"
+
+
+def execute_sql(conn, sql: str):
+    """Return (rows, error). rows is None when the query is not a valid SELECT."""
+    if not sql.lstrip().upper().startswith("SELECT"):
+        return None, "not a SELECT"
+    try:
+        return conn.execute(sql).fetchall(), None
+    except Exception as exc:  # sqlite3.Error and friends
+        return None, str(exc)
+
+
+def _norm_row(row):
+    return tuple(round(v, 2) if isinstance(v, float) else v for v in row)
+
+
+def results_match(gold_sql: str, gold_rows, pred_rows) -> bool:
+    """Order-insensitive unless the gold query has ORDER BY."""
+    g = [_norm_row(r) for r in gold_rows]
+    p = [_norm_row(r) for r in pred_rows]
+    if "order by" in gold_sql.lower():
+        return g == p
+    return Counter(g) == Counter(p)
+
+
+def wilson(k: int, n: int, z: float = 1.96):
+    """95% Wilson score interval for a proportion, in percent."""
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return (round(100 * (centre - half), 1), round(100 * (centre + half), 1))
 
 
 def load_model_and_tokenizer(model_path: str):
-    """Load either a full model or a base+adapter."""
-    path = Path(model_path)
-    is_adapter = (path / "adapter_config.json").exists()
+    """Load either a full model or a base model plus LoRA adapter."""
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    if is_adapter:
-        # Load base from adapter config then apply adapter
-        import json as _json
-        cfg = _json.loads((path / "adapter_config.json").read_text())
+    path = Path(model_path)
+    kwargs = dict(torch_dtype=torch.float32, device_map="cpu",
+                  trust_remote_code=True, low_cpu_mem_usage=True)
+    if (path / "adapter_config.json").exists():
+        cfg = json.loads((path / "adapter_config.json").read_text())
         base_name = cfg.get("base_model_name_or_path", "Qwen/Qwen2.5-0.5B-Instruct")
         print(f"Loading base {base_name} + adapter from {model_path}")
         tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
-        base = AutoModelForCausalLM.from_pretrained(
-            base_name,
-            torch_dtype=torch.float32,
-            device_map="cpu",
-            trust_remote_code=True,
-            low_cpu_mem_usage=True,
-        )
-        model = PeftModel.from_pretrained(base, model_path)
+        model = PeftModel.from_pretrained(
+            AutoModelForCausalLM.from_pretrained(base_name, **kwargs), model_path)
     else:
         print(f"Loading full model: {model_path}")
         tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
-        model = AutoModelForCausalLM.from_pretrained(
-            model_path,
-            torch_dtype=torch.float32,
-            device_map="cpu",
-            trust_remote_code=True,
-            low_cpu_mem_usage=True,
-        )
-
+        model = AutoModelForCausalLM.from_pretrained(model_path, **kwargs)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     model.eval()
     return model, tokenizer
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--model", type=str, default="Qwen/Qwen2.5-0.5B-Instruct")
-    parser.add_argument("--held-out", type=str, default="data/raw/held_out.json")
-    parser.add_argument("--out", type=str, default=None, help="Optional JSON results path")
-    parser.add_argument("--max-new-tokens", type=int, default=128)
-    args = parser.parse_args()
+def pick_shots(train_file: str, k: int):
+    """First training example of each family, up to k (deterministic)."""
+    shots, seen = [], set()
+    for ex in json.loads(Path(train_file).read_text(encoding="utf-8")):
+        if ex["family"] not in seen:
+            seen.add(ex["family"])
+            shots.append(ex)
+        if len(shots) == k:
+            break
+    return shots
 
-    model, tokenizer = load_model_and_tokenizer(args.model)
-    test_data = json.loads(Path(args.held_out).read_text(encoding="utf-8"))
-    conn = get_db()
 
-    exact, exec_ok, parse_fail = 0, 0, 0
+def evaluate_split(model, tokenizer, conn, items, shots, max_new_tokens):
+    import torch
+
+    exact = exec_ok = parse_fail = 0
     details = []
-
-    print(f"\nEvaluating on {len(test_data)} held-out examples...\n")
-
-    for i, item in enumerate(test_data):
-        question = item["question"]
-        gold_sql = item["sql"].strip()
-        prompt = build_prompt(question)
-
-        inputs = tokenizer(prompt, return_tensors="pt")
+    for i, item in enumerate(items):
+        question, gold_sql = item["question"], item["sql"].strip()
+        inputs = tokenizer(build_prompt(question, shots), return_tensors="pt")
         with torch.no_grad():
             out = model.generate(
-                **inputs,
-                max_new_tokens=args.max_new_tokens,
-                do_sample=False,
-                temperature=None,
-                pad_token_id=tokenizer.eos_token_id,
-            )
+                **inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                temperature=None, top_p=None, top_k=None,
+                pad_token_id=tokenizer.eos_token_id)
         gen = tokenizer.decode(out[0][inputs.input_ids.shape[1]:], skip_special_tokens=True)
         pred_sql = extract_sql(gen)
 
-        # Exact match (normalized)
-        norm_pred = " ".join(pred_sql.lower().split())
-        norm_gold = " ".join(gold_sql.lower().split())
-        is_exact = norm_pred == norm_gold
-        if is_exact:
-            exact += 1
+        is_exact = " ".join(pred_sql.lower().split()) == " ".join(gold_sql.lower().split())
+        exact += is_exact
+        gold_rows, _ = execute_sql(conn, gold_sql)
+        pred_rows, err = execute_sql(conn, pred_sql)
 
-        pred_res = execute_sql(conn, pred_sql)
-        gold_res = execute_sql(conn, gold_sql)
-
-        is_exec = False
-        if pred_res is None:
+        if pred_rows is None:
             parse_fail += 1
             status = "PARSE_FAIL"
-        elif pred_res == gold_res:
+        elif results_match(gold_sql, gold_rows, pred_rows):
             exec_ok += 1
-            is_exec = True
             status = "EXEC_OK"
         else:
             status = "WRONG"
 
-        print(f"[{i+1:02d}/{len(test_data)}] {status} | {question[:60]}...")
+        print(f"[{i + 1:03d}/{len(items)}] {status} | {question[:60]}")
         if status != "EXEC_OK":
-            print(f"         Pred: {pred_sql[:100]}")
-            print(f"         Gold: {gold_sql[:100]}")
-
+            print(f"          Pred: {pred_sql[:100]}\n          Gold: {gold_sql[:100]}")
         details.append({
-            "question": question,
-            "gold_sql": gold_sql,
-            "pred_sql": pred_sql,
-            "exact": is_exact,
-            "exec": is_exec,
-            "status": status,
+            "question": question, "family": item.get("family"),
+            "gold_sql": gold_sql, "pred_sql": pred_sql,
+            "exact": is_exact, "exec": status == "EXEC_OK",
+            "status": status, "error": err,
         })
 
-    total = len(test_data)
-    results = {
-        "model": args.model,
-        "n": total,
+    n = len(items)
+    return {
+        "n": n,
         "exact_match": exact,
-        "exact_match_pct": round(100 * exact / total, 1),
+        "exact_match_pct": round(100 * exact / n, 1),
         "execution_accuracy": exec_ok,
-        "execution_accuracy_pct": round(100 * exec_ok / total, 1),
+        "execution_accuracy_pct": round(100 * exec_ok / n, 1),
+        "execution_accuracy_ci95": wilson(exec_ok, n),
         "parse_failures": parse_fail,
-        "parse_failures_pct": round(100 * parse_fail / total, 1),
+        "parse_failures_pct": round(100 * parse_fail / n, 1),
         "details": details,
     }
 
-    print("\n" + "=" * 50)
-    print(f"Model                : {args.model}")
-    print(f"Exact Match          : {exact}/{total} ({results['exact_match_pct']}%)")
-    print(f"Execution Accuracy   : {exec_ok}/{total} ({results['execution_accuracy_pct']}%)")
-    print(f"Parse Failures       : {parse_fail}/{total} ({results['parse_failures_pct']}%)")
-    print("=" * 50)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", type=str, default="Qwen/Qwen2.5-0.5B-Instruct")
+    parser.add_argument("--held-out", nargs="+", default=DEFAULT_SPLITS,
+                        help="one or more held-out JSON files")
+    parser.add_argument("--few-shot", type=int, default=0,
+                        help="prepend K training examples (baseline only)")
+    parser.add_argument("--train-file", type=str, default="data/raw/train.json")
+    parser.add_argument("--out", type=str, default=None)
+    parser.add_argument("--max-new-tokens", type=int, default=128)
+    args = parser.parse_args()
+
+    model, tokenizer = load_model_and_tokenizer(args.model)
+    shots = pick_shots(args.train_file, args.few_shot) if args.few_shot else []
+    conn = get_db()
+
+    results = {"model": args.model, "few_shot": args.few_shot, "splits": {}}
+    for path in args.held_out:
+        name = Path(path).stem
+        items = json.loads(Path(path).read_text(encoding="utf-8"))
+        print(f"\n=== {name}: {len(items)} examples ===")
+        results["splits"][name] = evaluate_split(
+            model, tokenizer, conn, items, shots, args.max_new_tokens)
+
+    print("\n" + "=" * 60)
+    print(f"Model: {args.model}  (few-shot={args.few_shot})")
+    for name, r in results["splits"].items():
+        lo, hi = r["execution_accuracy_ci95"]
+        print(f"{name:20s} exec {r['execution_accuracy']}/{r['n']} "
+              f"({r['execution_accuracy_pct']}%, 95% CI {lo}-{hi}) | "
+              f"exact {r['exact_match_pct']}% | parse-fail {r['parse_failures_pct']}%")
+    print("=" * 60)
 
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        # save without full details if you want smaller files; keep them for research
         Path(args.out).write_text(json.dumps(results, indent=2, ensure_ascii=False))
         print(f"Results written to {args.out}")
-
     return results
 
 

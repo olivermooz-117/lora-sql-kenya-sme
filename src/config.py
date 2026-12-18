@@ -7,10 +7,9 @@ from typing import List, Optional
 @dataclass
 class TrainConfig:
     # Model – keep small for CPU
-    model_name: str = "Qwen/Qwen2.5-0.5B-Instruct"  # 0.5B is realistic on 8-16 GB RAM
-    # Alternatives: "Qwen/Qwen2.5-1.5B-Instruct" (slower), "meta-llama/Llama-3.2-1B-Instruct"
+    model_name: str = "Qwen/Qwen2.5-0.5B-Instruct"
 
-    # LoRA
+    # LoRA (lora_alpha is set to 2*r by train.py unless --alpha is given)
     lora_r: int = 8
     lora_alpha: int = 16
     lora_dropout: float = 0.05
@@ -21,9 +20,9 @@ class TrainConfig:
     # Training
     learning_rate: float = 2e-4
     num_epochs: int = 3
-    per_device_train_batch_size: int = 1          # mandatory on CPU
+    per_device_train_batch_size: int = 1
     gradient_accumulation_steps: int = 8
-    max_seq_length: int = 384
+    max_seq_length: int = 384          # examples longer than this are truncated
     warmup_ratio: float = 0.05
     weight_decay: float = 0.01
     logging_steps: int = 10
@@ -36,12 +35,4 @@ class TrainConfig:
 
     # Output
     output_dir: str = "adapters/default"
-    report_to: str = "none"                      # no wandb needed
-
-
-# Sensible ablation grid for the experiment runner
-ABLATION_GRID = {
-    "rank": [4, 8, 16],
-    "lr": [1e-4, 2e-4, 5e-4],
-    "data_size": [100, 250, 400],
-}
+    report_to: str = "none"
