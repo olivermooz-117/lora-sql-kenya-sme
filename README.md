@@ -26,16 +26,22 @@ python data/prepare.py
 
 # 5. Baselines: zero-shot and 5-shot
 python -m src.evaluate --model Qwen/Qwen2.5-0.5B-Instruct \
-  --out experiments/results/baseline.json
+  --out experiments/results/baseline_bench2.json
 python -m src.evaluate --model Qwen/Qwen2.5-0.5B-Instruct --few-shot 5 \
-  --out experiments/results/fewshot5.json
+  --out experiments/results/fewshot5_bench2.json
 
-# 6. Train one adapter (example)
-python -m src.train --r 8 --lr 2e-4 --max-samples 250 --seed 42 --output adapters/r8_n250
+# 6. Train one adapter (name = r<rank>_lr<lr>_n<size>_b<benchmark>_s<seed>)
+python -m src.train --r 8 --lr 2e-4 --max-samples 250 --seed 1 \
+  --output adapters/r8_lr2e-4_n250_bbench2_s1
 
 # 7. Evaluate it on all three held-out sets
-python -m src.evaluate --model adapters/r8_n250 \
-  --out experiments/results/r8_n250.json
+python -m src.evaluate --model adapters/r8_lr2e-4_n250_bbench2_s1 \
+  --out experiments/results/r8_lr2e-4_n250_bbench2_s1.json
+
+# 8. Summary table + per-phrasing breakdown
+python scripts/summarize_results.py
+python scripts/breakdown.py experiments/results/r8_lr2e-4_n250_bbench2_s1.json \
+  --out experiments/results/breakdown_r8_s1.md
 ```
 
 ### Full ablation matrix (overnight / weekend)
@@ -66,10 +72,38 @@ can be passed by memorisation alone:
 
 Report the entity and novel sets as the real generalisation numbers. The
 paraphrase set mostly measures robustness to wording. Execution accuracy is
-order-insensitive unless the gold query has `ORDER BY`, and the script
-reports 95% Wilson intervals. Held-out gold queries never return empty
+order-insensitive unless the question asks for an order (`ordered` flag in
+the data), and the script reports 95% Wilson intervals. Strict execution
+accuracy is the headline metric; a lenient variant that also accepts extra or
+reordered columns is reported next to it. Examples that differ only by entity
+pass or fail together, so use `scripts/breakdown.py` for per-phrasing results
+and macro accuracy over phrasings. Held-out gold queries never return empty
 results. Training loss is computed on the SQL answer only (prompt tokens are
 masked).
+
+---
+
+## Results so far (benchmark v2, single seed – preliminary)
+
+Execution accuracy, strict. Base model Qwen2.5-0.5B-Instruct, LoRA r=8,
+lr 2e-4, 250 training examples, 3 epochs, seed 1. Seeds 2 and 3 are pending.
+
+| Split | Zero-shot | 5-shot | LoRA adapter |
+|-------|-----------|--------|--------------|
+| Paraphrase (82) | 32.9% | 45.1% | 75.6% |
+| Unseen entities (92) | 27.2% | 58.7% | 82.6% |
+| Compositional (30) | 20.0% | 13.3% | 13.3% |
+
+- LoRA clearly helps on templated questions (about +24 to +31 points over 5-shot).
+- It does not help on compositional SQL (HAVING, NOT EXISTS, subqueries, date
+  grouping): 13.3% vs 20.0% zero-shot, within noise at n=30. Half of its
+  compositional predictions are invalid SQL.
+- Failures concentrate in a few phrasings, not in unseen entities. For
+  example "Which items were included in order N?" scores 0/18 for the adapter
+  but 18/18 for 5-shot, while "Show order details for order N" is the reverse.
+  This suggests phrase memorisation; it is a hypothesis to test across seeds.
+- Per-phrasing tables: `experiments/results/breakdown_*.md`.
+- Superseded benchmark-v1 results are kept in `experiments/archive/legacy_v1/`.
 
 ---
 
@@ -81,15 +115,17 @@ data/
   schema.sql
   raw/                # created at runtime
 src/
-  config.py           # defaults + ablation grid
+  config.py           # training defaults
   prompts.py
   train.py            # PEFT LoRA + transformers Trainer (answer-only loss)
   evaluate.py         # exact match + execution accuracy, per held-out set
 experiments/
   run_matrix.sh       # rank × lr × data-size grid
-  results/            # json + summary.md
+  results/            # per-run json, summary.md, breakdown_*.md
+  archive/            # superseded benchmark-v1 results
 scripts/
-  summarize_results.py
+  summarize_results.py  # table across runs and seeds
+  breakdown.py          # per-phrasing strict/lenient breakdown
 ```
 
 ---

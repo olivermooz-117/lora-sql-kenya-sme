@@ -1,0 +1,1891 @@
+{
+  "model": "adapters/r8_lr2e-4_n250_s42",
+  "few_shot": 0,
+  "splits": {
+    "held_out": {
+      "n": 82,
+      "exact_match": 55,
+      "exact_match_pct": 67.1,
+      "execution_accuracy": 57,
+      "execution_accuracy_pct": 69.5,
+      "execution_accuracy_ci95": [
+        58.9,
+        78.4
+      ],
+      "parse_failures": 2,
+      "parse_failures_pct": 2.4,
+      "details": [
+        {
+          "question": "What is the customer count for Nairobi?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nairobi';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nairobi';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "What is the customer count for Mombasa?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Mombasa';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Mombasa';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "What is the customer count for Kisumu?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kisumu';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kisumu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "What is the customer count for Nakuru?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nakuru';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nakuru';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "What is the customer count for Kiambu?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kiambu';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kiambu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "What is the customer count for Uasin Gishu?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Uasin Gishu';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Uasin Gishu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Retrieve the customer list for Nairobi.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nairobi';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Nairobi';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Retrieve the customer list for Mombasa.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Mombasa';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Mombasa';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Retrieve the customer list for Kisumu.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kisumu';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Kisumu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Retrieve the customer list for Nakuru.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nakuru';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Nakuru';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Retrieve the customer list for Kiambu.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kiambu';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Kiambu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Retrieve the customer list for Uasin Gishu.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Uasin Gishu';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Uasin Gishu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which customers come from Nairobi?",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Nairobi';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nairobi';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which customers come from Mombasa?",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Mombasa';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Mombasa';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which customers come from Kisumu?",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Kisumu';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kisumu';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which customers come from Nakuru?",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Nakuru';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nakuru';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which customers come from Kiambu?",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Kiambu';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kiambu';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which customers come from Uasin Gishu?",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Uasin Gishu';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Uasin Gishu';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Ni wateja wangapi kutoka Nairobi?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nairobi';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nairobi';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Ni wateja wangapi kutoka Mombasa?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Mombasa';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Mombasa';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Ni wateja wangapi kutoka Kisumu?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kisumu';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kisumu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Ni wateja wangapi kutoka Nakuru?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nakuru';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nakuru';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Ni wateja wangapi kutoka Kiambu?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kiambu';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kiambu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Ni wateja wangapi kutoka Uasin Gishu?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Uasin Gishu';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Uasin Gishu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe orodha ya wateja kutoka Nairobi.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nairobi';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Nairobi';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe orodha ya wateja kutoka Mombasa.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Mombasa';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Mombasa';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe orodha ya wateja kutoka Kisumu.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kisumu';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Kisumu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe orodha ya wateja kutoka Nakuru.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nakuru';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Nakuru';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe orodha ya wateja kutoka Kiambu.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kiambu';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Kiambu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe orodha ya wateja kutoka Uasin Gishu.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Uasin Gishu';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Uasin Gishu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How much have customers in Nairobi spent?",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Nairobi';",
+          "pred_sql": "SELECT SUM(total_amount) FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE county = 'Nairobi');",
+          "exact": false,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How much have customers in Mombasa spent?",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Mombasa';",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Mombasa';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How much have customers in Kisumu spent?",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kisumu';",
+          "pred_sql": "SELECT SUM(total_amount) FROM orders WHERE county = 'Kisumu';",
+          "exact": false,
+          "exec": false,
+          "status": "PARSE_FAIL",
+          "error": "no such column: county"
+        },
+        {
+          "question": "How much have customers in Nakuru spent?",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Nakuru';",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Nakuru';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How much have customers in Kiambu spent?",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kiambu';",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kiambu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How much have customers in Uasin Gishu spent?",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Uasin Gishu';",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Uasin Gishu';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe bei ya Ugali flour 2kg.",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Ugali flour 2kg';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Ugali flour 2kg';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe bei ya Cooking oil 1L.",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Cooking oil 1L';",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE name = 'Cooking oil 1L';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Nipe bei ya Sugar 1kg.",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Sugar 1kg';",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE name = 'Sugar 1kg';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Nipe bei ya Milk 500ml.",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Milk 500ml';",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE name = 'Milk 500ml';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Nipe bei ya Bread loaf.",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Bread loaf';",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE name = 'Bread loaf';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Nipe bei ya Rice 1kg.",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Rice 1kg';",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE name = 'Rice 1kg';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Tuna bidhaa ngapi za Ugali flour 2kg zimebaki?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Ugali flour 2kg';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Ugali flour 2kg';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Tuna bidhaa ngapi za Cooking oil 1L zimebaki?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Cooking oil 1L';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Cooking oil 1L';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Tuna bidhaa ngapi za Sugar 1kg zimebaki?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Sugar 1kg';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Tuna Bidhaa';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Tuna bidhaa ngapi za Milk 500ml zimebaki?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Milk 500ml';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Milk 500ml';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Tuna bidhaa ngapi za Bread loaf zimebaki?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Bread loaf';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Bread loaf';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Tuna bidhaa ngapi za Rice 1kg zimebaki?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Rice 1kg';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Rice 1kg';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 1.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 1;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 1;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 2.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 2;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 2;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 3.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 3;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 3;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 4.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 4;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 4;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 5.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 5;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 5;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 6.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 6;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 6;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 1?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 1;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = (SELECT product_id FROM order_items WHERE order_id = 1);",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 2?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 2;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = (SELECT product_id FROM order_items WHERE order_id = 2);",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 3?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 3;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = (SELECT product_id FROM order_items WHERE order_id = 3);",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 4?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 4;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = (SELECT product_id FROM order_items WHERE order_id = 4);",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 5?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 5;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = (SELECT product_id FROM order_items WHERE order_id = 5);",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 6?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 6;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = (SELECT product_id FROM order_items WHERE order_id = 6);",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 80?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 80;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 80;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 100?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 100;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 100;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 120?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 120;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 120;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 150?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 150;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 150;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 180?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 180;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 180;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 200?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 200;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 200;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 10.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 10;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 10;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 15.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 15;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 15;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 20.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 20;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 20;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 25.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 25;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 25;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 30.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 30;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 30;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 50.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 50;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 50;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Calculate total revenue from all orders.",
+          "family": "business_analytics",
+          "gold_sql": "SELECT SUM(total_amount) FROM orders;",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o;",
+          "exact": false,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find the mean value of an order.",
+          "family": "business_analytics",
+          "gold_sql": "SELECT AVG(total_amount) FROM orders;",
+          "pred_sql": "SELECT AVG(total_amount) FROM orders;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Return the five highest-priced products.",
+          "family": "business_analytics",
+          "gold_sql": "SELECT name, unit_price FROM products ORDER BY unit_price DESC LIMIT 5;",
+          "pred_sql": "SELECT name, unit_price FROM products ORDER BY unit_price DESC LIMIT 5;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Get all orders dated later than June 1, 2025.",
+          "family": "business_analytics",
+          "gold_sql": "SELECT * FROM orders WHERE order_date > '2025-06-01';",
+          "pred_sql": "SELECT * FROM orders WHERE order_date > '2025-06-01';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Return customers with at least one order.",
+          "family": "business_analytics",
+          "gold_sql": "SELECT DISTINCT c.name FROM customers c JOIN orders o ON c.id = o.customer_id;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id IN (SELECT id FROM orders WHERE order_status = 'completed');",
+          "exact": false,
+          "exec": false,
+          "status": "PARSE_FAIL",
+          "error": "no such column: order_status"
+        },
+        {
+          "question": "Calculate the total quantity sold.",
+          "family": "business_analytics",
+          "gold_sql": "SELECT SUM(quantity) FROM order_items;",
+          "pred_sql": "SELECT SUM(quantity) FROM order_items;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Identify the product with the largest stock quantity.",
+          "family": "business_analytics",
+          "gold_sql": "SELECT name, stock_quantity FROM products ORDER BY stock_quantity DESC LIMIT 1;",
+          "pred_sql": "SELECT name, stock_quantity FROM products ORDER BY stock_quantity DESC LIMIT 1;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me every product and its unit price.",
+          "family": "business_analytics",
+          "gold_sql": "SELECT name, unit_price FROM products;",
+          "pred_sql": "SELECT name, unit_price FROM products;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which customer placed the greatest number of orders?",
+          "family": "business_analytics",
+          "gold_sql": "SELECT customer_id, COUNT(*) AS order_count FROM orders GROUP BY customer_id ORDER BY order_count DESC LIMIT 1;",
+          "pred_sql": "SELECT customer_id, COUNT(*) AS order_count FROM orders GROUP BY customer_id ORDER BY order_count DESC LIMIT 1;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Count all orders recorded in the database.",
+          "family": "business_analytics",
+          "gold_sql": "SELECT COUNT(*) FROM orders;",
+          "pred_sql": "SELECT COUNT(*) FROM orders;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        }
+      ]
+    },
+    "held_out_entity": {
+      "n": 92,
+      "exact_match": 75,
+      "exact_match_pct": 81.5,
+      "execution_accuracy": 75,
+      "execution_accuracy_pct": 81.5,
+      "execution_accuracy_ci95": [
+        72.4,
+        88.1
+      ],
+      "parse_failures": 0,
+      "parse_failures_pct": 0.0,
+      "details": [
+        {
+          "question": "What is the customer count for Kajiado?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many customers are from Kajiado?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "What is the customer count for Machakos?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many customers are from Machakos?",
+          "family": "customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Retrieve the customer list for Kajiado.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List all customers in Kajiado.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Retrieve the customer list for Machakos.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List all customers in Machakos.",
+          "family": "customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which customers come from Kajiado?",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show me every customer from Kajiado county.",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT * FROM customers WHERE county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which customers come from Machakos?",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show me every customer from Machakos county.",
+          "family": "customer_records",
+          "gold_sql": "SELECT * FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT * FROM customers WHERE county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Ni wateja wangapi kutoka Kajiado?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Wateja wangapi wako Kajiado?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Ni wateja wangapi kutoka Machakos?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Wateja wangapi wako Machakos?",
+          "family": "swahili_customer_count",
+          "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe orodha ya wateja kutoka Kajiado.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Orodhesha wateja wa Kajiado.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe orodha ya wateja kutoka Machakos.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Orodhesha wateja wa Machakos.",
+          "family": "swahili_customer_list",
+          "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+          "pred_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How much have customers in Kajiado spent?",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kajiado';",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Total amount spent by customers from Kajiado.",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kajiado';",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kajiado';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How much have customers in Machakos spent?",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Machakos';",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Total amount spent by customers from Machakos.",
+          "family": "county_sales",
+          "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Machakos';",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Machakos';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe bei ya Tea leaves 250g.",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Tea leaves 250g';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Tea leaves 250g';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "What is the price of Tea leaves 250g?",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Tea leaves 250g';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Tea leaves 250g';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Nipe bei ya Eggs (tray).",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Eggs (tray)';",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE name = 'Eggs';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "What is the price of Eggs (tray)?",
+          "family": "product_price",
+          "gold_sql": "SELECT unit_price FROM products WHERE name = 'Eggs (tray)';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Eggs (tray)';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Tuna bidhaa ngapi za Tea leaves 250g zimebaki?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Tea leaves 250g';",
+          "pred_sql": "SELECT unit_price FROM products WHERE name = 'Tuna bidhaa ngapi za Tea leaves 250g';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "How much stock do we have for Tea leaves 250g?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Tea leaves 250g';",
+          "pred_sql": "SELECT stock_quantity FROM products WHERE name = 'Tea leaves 250g';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Tuna bidhaa ngapi za Eggs (tray) zimebaki?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Eggs (tray)';",
+          "pred_sql": "SELECT COUNT(*) FROM products WHERE name = 'Eggs (tray)';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "How much stock do we have for Eggs (tray)?",
+          "family": "product_stock",
+          "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Eggs (tray)';",
+          "pred_sql": "SELECT stock_quantity FROM products WHERE name = 'Eggs (tray)';",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 33.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 33;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 33;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many orders has customer 33 placed?",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 33;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 33;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 34.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 34;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 34;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many orders has customer 34 placed?",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 34;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 34;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 35.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 35;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 35;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many orders has customer 35 placed?",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 35;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 35;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 36.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 36;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 36;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many orders has customer 36 placed?",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 36;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 36;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 37.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 37;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 37;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many orders has customer 37 placed?",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 37;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 37;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 38.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 38;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 38;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many orders has customer 38 placed?",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 38;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 38;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 39.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 39;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 39;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many orders has customer 39 placed?",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 39;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 39;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Give me the number of orders placed by customer 40.",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 40;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 40;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "How many orders has customer 40 placed?",
+          "family": "customer_order_count",
+          "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 40;",
+          "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 40;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 49?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 49;",
+          "pred_sql": "SELECT DISTINCT p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 49;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 49.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 49;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 49;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 50?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 50;",
+          "pred_sql": "SELECT DISTINCT p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 50;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 50.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 50;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 50;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 51?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 51;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = 51;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 51.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 51;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 51;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 52?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 52;",
+          "pred_sql": "SELECT DISTINCT p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 52;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 52.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 52;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 52;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 53?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 53;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = 53;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 53.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 53;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 53;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 54?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 54;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = 54;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 54.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 54;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 54;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 55?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 55;",
+          "pred_sql": "SELECT DISTINCT p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 55;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 55.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 55;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 55;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 56?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 56;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE id = 56;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 56.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 56;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 56;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 57?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 57;",
+          "pred_sql": "SELECT DISTINCT p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 57;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 57.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 57;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 57;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 58?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 58;",
+          "pred_sql": "SELECT DISTINCT p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 58;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 58.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 58;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 58;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 59?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 59;",
+          "pred_sql": "SELECT DISTINCT p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 59;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 59.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 59;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 59;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which items were included in order number 60?",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 60;",
+          "pred_sql": "SELECT DISTINCT p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 60;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show order details for order number 60.",
+          "family": "order_details",
+          "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 60;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 60;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 90?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 90;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 90;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List products that cost less than 90 shillings.",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 90;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 90;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 130?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 130;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 130;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List products that cost less than 130 shillings.",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 130;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 130;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 160?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 160;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 160;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List products that cost less than 160 shillings.",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 160;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 160;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 210?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 210;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 210;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List products that cost less than 210 shillings.",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 210;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 210;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 275?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 275;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 275;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List products that cost less than 275 shillings.",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 275;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 275;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products are priced below KSh 425?",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 425;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 425;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List products that cost less than 425 shillings.",
+          "family": "price_filter",
+          "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 425;",
+          "pred_sql": "SELECT name, unit_price FROM products WHERE unit_price < 425;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 12.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 12;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 12;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products have fewer than 12 units in stock?",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 12;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 12;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 18.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 18;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 18;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products have fewer than 18 units in stock?",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 18;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 18;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 40.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 40;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 40;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products have fewer than 40 units in stock?",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 40;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 40;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Find products with remaining stock below 60.",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 60;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 60;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Which products have fewer than 60 units in stock?",
+          "family": "low_stock",
+          "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 60;",
+          "pred_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 60;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        }
+      ]
+    },
+    "held_out_novel": {
+      "n": 10,
+      "exact_match": 2,
+      "exact_match_pct": 20.0,
+      "execution_accuracy": 3,
+      "execution_accuracy_pct": 30.0,
+      "execution_accuracy_ci95": [
+        10.8,
+        60.3
+      ],
+      "parse_failures": 4,
+      "parse_failures_pct": 40.0,
+      "details": [
+        {
+          "question": "How many products cost more than 200 shillings?",
+          "family": "novel",
+          "gold_sql": "SELECT COUNT(*) FROM products WHERE unit_price > 200;",
+          "pred_sql": "SELECT COUNT(*) FROM products WHERE unit_price > 200;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List the counties that have more than 3 customers.",
+          "family": "novel",
+          "gold_sql": "SELECT county, COUNT(*) AS cnt FROM customers GROUP BY county HAVING COUNT(*) > 3;",
+          "pred_sql": "SELECT DISTINCT county FROM customers WHERE count(*) > 3;",
+          "exact": false,
+          "exec": false,
+          "status": "PARSE_FAIL",
+          "error": "misuse of aggregate function count()"
+        },
+        {
+          "question": "What is the total quantity of Ugali flour 2kg that has been ordered?",
+          "family": "novel",
+          "gold_sql": "SELECT SUM(oi.quantity) FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE p.name = 'Ugali flour 2kg';",
+          "pred_sql": "SELECT SUM(quantity) FROM order_items WHERE product_id = 1;",
+          "exact": false,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "Show customers who have never placed an order.",
+          "family": "novel",
+          "gold_sql": "SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders);",
+          "pred_sql": "SELECT * FROM orders WHERE order_id NOT IN (SELECT order_id FROM orders);",
+          "exact": false,
+          "exec": false,
+          "status": "PARSE_FAIL",
+          "error": "no such column: order_id"
+        },
+        {
+          "question": "What is the average unit price of products that are low on stock (under 30)?",
+          "family": "novel",
+          "gold_sql": "SELECT AVG(unit_price) FROM products WHERE stock_quantity < 30;",
+          "pred_sql": "SELECT AVG(unit_price) FROM products WHERE stock_quantity < 30;",
+          "exact": true,
+          "exec": true,
+          "status": "EXEC_OK",
+          "error": null
+        },
+        {
+          "question": "List the top 3 customers by total amount spent.",
+          "family": "novel",
+          "gold_sql": "SELECT c.name, SUM(o.total_amount) AS spent FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id ORDER BY spent DESC LIMIT 3;",
+          "pred_sql": "SELECT name, SUM(total_amount) FROM orders GROUP BY name ORDER BY SUM(total_amount) DESC LIMIT 3;",
+          "exact": false,
+          "exec": false,
+          "status": "PARSE_FAIL",
+          "error": "no such column: name"
+        },
+        {
+          "question": "How many distinct products appear in order items?",
+          "family": "novel",
+          "gold_sql": "SELECT COUNT(DISTINCT product_id) FROM order_items;",
+          "pred_sql": "SELECT COUNT(*) FROM order_items;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Find products that have never been ordered.",
+          "family": "novel",
+          "gold_sql": "SELECT name FROM products WHERE id NOT IN (SELECT product_id FROM order_items);",
+          "pred_sql": "SELECT DISTINCT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN orders o ON oi.order_id = o.id WHERE o.id IS NULL;",
+          "exact": false,
+          "exec": false,
+          "status": "PARSE_FAIL",
+          "error": "no such column: p.name"
+        },
+        {
+          "question": "What is the total revenue from orders placed in the first half of 2025?",
+          "family": "novel",
+          "gold_sql": "SELECT SUM(total_amount) FROM orders WHERE order_date < '2025-07-01';",
+          "pred_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE strftime('%Y', o.order_date) = '2025';",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        },
+        {
+          "question": "Show the product name and total quantity sold for every product.",
+          "family": "novel",
+          "gold_sql": "SELECT p.name, SUM(oi.quantity) AS total_qty FROM products p JOIN order_items oi ON p.id = oi.product_id GROUP BY p.id ORDER BY total_qty DESC;",
+          "pred_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id;",
+          "exact": false,
+          "exec": false,
+          "status": "WRONG",
+          "error": null
+        }
+      ]
+    }
+  }
+}

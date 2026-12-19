@@ -1,0 +1,988 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "n": 122,
+  "exact_match": 18,
+  "exact_match_pct": 14.8,
+  "execution_accuracy": 37,
+  "execution_accuracy_pct": 30.3,
+  "parse_failures": 26,
+  "parse_failures_pct": 21.3,
+  "details": [
+    {
+      "question": "How much have customers in Uasin Gishu spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Uasin Gishu';",
+      "pred_sql": "SELECT SUM(order_items.total_amount) FROM orders JOIN order_items ON orders.id = order_items.order_id JOIN customers ON orders.customer_id = customers.id WHERE customers.county = 'Uainz';",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Kisumu?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kisumu';",
+      "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kisumu';",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Nipe bei ya Milk 500ml.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Milk 500ml';",
+      "pred_sql": "SELECT * FROM orders WHERE customers.name = 'Nipe' AND products.name = 'Milk' AND orders.quantity >= 500;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Which products are priced below KSh 425?",
+      "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 425;",
+      "pred_sql": "SELECT DISTINCT p.name\nFROM products p\nWHERE p.unit_price < 425;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Return customers with at least one order.",
+      "gold_sql": "SELECT DISTINCT c.name FROM customers c JOIN orders o ON c.id = o.customer_id;",
+      "pred_sql": "SELECT COUNT(DISTINCT o.customer_id) AS num_customers_with_order\nFROM orders o\nJOIN (\n    SELECT customer_id\n    FROM order_items\n    GROUP BY customer_id\n    HAVING COUNT(*) > 0\n) od ON o.customer_id = od.customer_id;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Which products are priced below KSh 130?",
+      "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 130;",
+      "pred_sql": "SELECT DISTINCT p.name\nFROM products p\nWHERE p.unit_price < 130;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Uasin Gishu?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Uasin Gishu';",
+      "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Uasin Gishu';",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Get all orders dated later than June 1, 2025.",
+      "gold_sql": "SELECT * FROM orders WHERE order_date > '2025-06-01';",
+      "pred_sql": "SELECT *\nFROM orders\nWHERE order_date > '2025-06-01';",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which items were included in order number 56?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 56;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 56;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which items were included in order number 53?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 53;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 53;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which items were included in order number 49?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 49;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 49;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Return the five highest-priced products.",
+      "gold_sql": "SELECT name, unit_price FROM products ORDER BY unit_price DESC LIMIT 5;",
+      "pred_sql": "SELECT p.name AS product_name, p.unit_price AS price\nFROM products p\nWHERE p.stock_quantity > 0\nORDER BY p.unit_price DESC\nLIMIT 5;",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which customers come from Mombasa?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Mombasa';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Mombasa';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "How much have customers in Nyeri spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Nyeri';",
+      "pred_sql": "SELECT SUM(orders.total_amount) FROM orders JOIN customers ON orders.customer_id = customers.id WHERE customers.county = 'Nyeri';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Tea leaves 250g zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Tea leaves 250g';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-01-31' AND total_amount > 250 * 100;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Sugar 1kg zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Sugar 1kg';",
+      "pred_sql": "SELECT SUM(order_items.total_amount) FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE p.name = 'Tuna' AND p.unit_price = 100 AND p.stock_quantity > 0 AND o.customer_id = (SELECT id FROM customers WHERE name = 'Sugar');",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Which items were included in order number 54?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 54;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 54;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Mombasa.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Mombasa';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-12-31';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Give me the number of orders placed by customer 38.",
+      "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 38;",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 38;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Milk 500ml zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Milk 500ml';",
+      "pred_sql": "SELECT Tuna FROM customers WHERE name = \"Milk\" AND county = \"Baidi\" AND Tuna > 500;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Which items were included in order number 57?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 57;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 57;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Eggs (tray) zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Eggs (tray)';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2019-01-01' AND '2019-12-31' AND total_amount > 50.00;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Cooking oil 1L zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Cooking oil 1L';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-01-31' AND total_amount > 100.00;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "How much have customers in Nakuru spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Nakuru';",
+      "pred_sql": "SELECT SUM(orders.total_amount) FROM orders JOIN customers ON orders.customer_id = customers.id WHERE customers.county = 'Nakuru';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which customers come from Kajiado?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Kajiado';",
+      "pred_sql": "SELECT DISTINCT c.name FROM customers c\nJOIN orders o ON c.id = o.customer_id\nWHERE o.county = 'Kajiado';",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Nyeri?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nyeri';",
+      "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nyeri';",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "How much have customers in Kajiado spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kajiado';",
+      "pred_sql": "SELECT SUM(order_items.total_amount) FROM orders JOIN order_items ON orders.id = order_items.order_id JOIN customers ON orders.customer_id = customers.id WHERE customers.county = 'Kajiado';",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "What is the customer count for Kilifi?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kilifi';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Kilifi';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "What is the customer count for Nairobi?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nairobi';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Nairobi';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Nipe bei ya Maize flour 2kg.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Maize flour 2kg';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-10-01' AND '2023-10-31' AND customer_id = (SELECT id FROM customers WHERE name = 'Nipe') AND product_id = (SELECT id FROM products WHERE name = 'Maize flour');",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Nipe bei ya Bread loaf.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Bread loaf';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT id FROM customers WHERE name = 'Nipe') AND order_date >= DATE('now','-1 month') AND order_date <= DATE('now');",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Nipe bei ya Eggs (tray).",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Eggs (tray)';",
+      "pred_sql": "SELECT customers.name FROM customers JOIN orders ON customers.id = orders.customer_id WHERE orders.order_date LIKE '2023-10%' AND orders.product_id = (SELECT id FROM products WHERE name = 'Eggs');",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Find products with remaining stock below 18.",
+      "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 18;",
+      "pred_sql": "SELECT p.name\nFROM products p\nJOIN (\n    SELECT o.product_id, SUM(o.quantity) as total_stock\n    FROM orders o\n    GROUP BY o.product_id\n    HAVING SUM(o.quantity) < 18\n) s ON p.id = s.product_id;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "What is the customer count for Kisumu?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kisumu';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Kisumu';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Nipe bei ya Sugar 1kg.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Sugar 1kg';",
+      "pred_sql": "SELECT SUM(order_items.quantity * order_items.unit_price) AS total_cost FROM orders JOIN customers ON orders.customer_id = customers.id JOIN products ON order_items.product_id = products.id WHERE products.name = 'Sugar' AND products.unit_price > 0 AND products.stock_quantity > 0 AND orders.order_date BETWEEN DATE('now', '-30 days') AND NOW();",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Soap bar zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Soap bar';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2019-01-01' AND '2019-12-31' AND total_amount > 500;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Give me every product and its unit price.",
+      "gold_sql": "SELECT name, unit_price FROM products;",
+      "pred_sql": "SELECT id, name, unit_price FROM products;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Kilifi.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kilifi';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2019-01-01' AND '2019-12-31';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Maize flour 2kg zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Maize flour 2kg';",
+      "pred_sql": "SELECT SUM(order_items.total_amount) FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE p.name = 'Maize flour' AND p.unit_price * oi.quantity <= 2000;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Which customers come from Nyeri?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Nyeri';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Nyeri';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Kiambu?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kiambu';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT id FROM customers WHERE name = 'Wangapi') AND order_date > DATE('now', '-1 month');",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which customers come from Kilifi?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Kilifi';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Kilifi';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "What is the customer count for Mombasa?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Mombasa';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Mombasa';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which customers come from Nairobi?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Nairobi';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Nairobi';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which products are priced below KSh 275?",
+      "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 275;",
+      "pred_sql": "SELECT DISTINCT p.name \nFROM products p\nWHERE p.unit_price < 275;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Retrieve the customer list for Kilifi.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kilifi';",
+      "pred_sql": "SELECT id, name FROM customers WHERE county = 'Kilifi';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "How much have customers in Mombasa spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Mombasa';",
+      "pred_sql": "SELECT SUM(orders.total_amount) FROM orders JOIN customers ON orders.customer_id = customers.id WHERE customers.county = 'Mombasa';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which items were included in order number 60?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 60;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 60;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Retrieve the customer list for Mombasa.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Mombasa';",
+      "pred_sql": "SELECT DISTINCT c.name AS customer_name\nFROM customers c\nJOIN orders o ON c.id = o.customer_id\nWHERE c.county = 'Mombasa';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Calculate the total quantity sold.",
+      "gold_sql": "SELECT SUM(quantity) FROM order_items;",
+      "pred_sql": "SELECT SUM(order_items.quantity) FROM orders JOIN order_items ON orders.id = order_items.order_id;",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Nipe bei ya Cooking oil 1L.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Cooking oil 1L';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-01-31' AND customer_id = (SELECT id FROM customers WHERE name = 'Nipe') AND product_id = (SELECT id FROM products WHERE name = 'Cooking oil 1L');",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Nipe bei ya Soda 500ml.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Soda 500ml';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT id FROM customers WHERE name = 'Nipe') AND order_date BETWEEN DATE('now', '-1 month') AND NOW();",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Retrieve the customer list for Machakos.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+      "pred_sql": "SELECT id, name FROM customers WHERE county = 'Machakos';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Give me the number of orders placed by customer 40.",
+      "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 40;",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 40;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which customers come from Uasin Gishu?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Uasin Gishu';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Uainz';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "How much have customers in Kilifi spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kilifi';",
+      "pred_sql": "SELECT SUM(orders.total_amount) FROM orders JOIN customers ON orders.customer_id = customers.id WHERE customers.county = 'Kilifi';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Nipe bei ya Tomatoes 1kg.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Tomatoes 1kg';",
+      "pred_sql": "SELECT customers.name FROM customers JOIN orders ON customers.id = orders.customer_id WHERE orders.order_date LIKE '2023-01-%' AND products.name = 'Tomatoes' AND products.unit_price * orders.quantity <= 1000;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Ugali flour 2kg zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Ugali flour 2kg';",
+      "pred_sql": "SELECT SUM(order_items.total_amount) FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE p.name = 'Ugali flour' AND p.unit_price * oi.quantity <= 2000;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Retrieve the customer list for Kajiado.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+      "pred_sql": "SELECT DISTINCT c.name AS customer_name\nFROM customers c\nJOIN orders o ON c.id = o.customer_id;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which products are priced below KSh 210?",
+      "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 210;",
+      "pred_sql": "SELECT DISTINCT p.name\nFROM products p\nWHERE p.unit_price < 210;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which products are priced below KSh 90?",
+      "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 90;",
+      "pred_sql": "SELECT DISTINCT p.name\nFROM products p\nWHERE p.unit_price < 90;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "How much have customers in Kisumu spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kisumu';",
+      "pred_sql": "SELECT SUM(orders.total_amount) FROM orders JOIN customers ON orders.customer_id = customers.id WHERE customers.county = 'Kisumu';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Nakuru?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nakuru';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT id FROM customers WHERE county = 'Nakuru');",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Kajiado?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+      "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "What is the customer count for Kiambu?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kiambu';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Kiambu';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Tomatoes 1kg zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Tomatoes 1kg';",
+      "pred_sql": "SELECT Tuna FROM products WHERE unit_price = (SELECT unit_price FROM orders WHERE order_date = (SELECT MAX(order_date) FROM orders)) AND product_id = (SELECT id FROM order_items WHERE order_id = (SELECT id FROM orders WHERE total_amount = (SELECT SUM(total_amount) FROM orders))) AND product_id = (SELECT id FROM products WHERE name = \"Tomatoes\");",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Nipe bei ya Tea leaves 250g.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Tea leaves 250g';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-01-31' AND customer_id = (SELECT id FROM customers WHERE name = 'Nipe') AND product_id = (SELECT id FROM products WHERE name = 'Tea leaves');",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "How much have customers in Kiambu spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Kiambu';",
+      "pred_sql": "SELECT SUM(order_items.total_amount) FROM orders JOIN order_items ON orders.id = order_items.order_id JOIN customers ON orders.customer_id = customers.id WHERE customers.county = 'Kiambu';",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Which items were included in order number 58?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 58;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 58;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which customers come from Machakos?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Machakos';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Machakos';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Nyeri.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nyeri';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-12-31';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Retrieve the customer list for Kiambu.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kiambu';",
+      "pred_sql": "SELECT id, name FROM customers WHERE county = 'Kiambu';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Kiambu.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kiambu';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT id FROM customers WHERE name = 'Orodha') AND order_date >= DATE('now', '-1 month');",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Nipe bei ya Ugali flour 2kg.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Ugali flour 2kg';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-01-31' AND customer_id = (SELECT id FROM customers WHERE name = 'Nipe') AND product_id = (SELECT id FROM products WHERE name = 'Ugali flour');",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Find products with remaining stock below 12.",
+      "gold_sql": "SELECT name, stock_quantity FROM products WHERE stock_quantity < 12;",
+      "pred_sql": "SELECT p.name\nFROM products p\nJOIN (\n    SELECT o.product_id, SUM(o.quantity) as total_stock\n    FROM orders o\n    GROUP BY o.product_id\n    HAVING SUM(o.quantity) < 12\n) s ON p.id = s.product_id;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "What is the customer count for Kajiado?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Kajiado';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which items were included in order number 50?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 50;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 50;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Give me the number of orders placed by customer 35.",
+      "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 35;",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 35;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Uasin Gishu.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Uasin Gishu';",
+      "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Uasin Gishu' AND name IN ('Nipe', 'Odoha');",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which items were included in order number 52?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 52;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 52;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Give me the number of orders placed by customer 33.",
+      "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 33;",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 33;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "What is the customer count for Machakos?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Machakos';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which items were included in order number 51?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 51;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 51;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Nairobi?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nairobi';",
+      "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nairobi';",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which customer placed the greatest number of orders?",
+      "gold_sql": "SELECT customer_id, COUNT(*) AS order_count FROM orders GROUP BY customer_id ORDER BY order_count DESC LIMIT 1;",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) AS num_orders FROM customers c JOIN orders o ON c.id = o.customer_id;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Nakuru.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nakuru';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT id FROM customers WHERE name = 'Nipe') AND order_date >= DATE('now', '-1 month');",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which customers come from Nakuru?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Nakuru';",
+      "pred_sql": "SELECT DISTINCT customers.name FROM customers\nJOIN orders ON customers.id = orders.customer_id\nWHERE customers.county = 'Nakuru';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "What is the customer count for Uasin Gishu?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Uasin Gishu';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Uainz';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Calculate total revenue from all orders.",
+      "gold_sql": "SELECT SUM(total_amount) FROM orders;",
+      "pred_sql": "SELECT SUM(total_amount) AS total_revenue FROM orders;",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Soda 500ml zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Soda 500ml';",
+      "pred_sql": "SELECT SUM(order_items.total_amount) FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN customers c ON o.customer_id = c.id WHERE c.name = 'Soda' AND o.product_id = 500;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Kajiado.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kajiado';",
+      "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kajiado' AND name = 'Nipe' ORODHA YA WATEJA KUTOKA KAJIADO;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Identify the product with the largest stock quantity.",
+      "gold_sql": "SELECT name, stock_quantity FROM products ORDER BY stock_quantity DESC LIMIT 1;",
+      "pred_sql": "SELECT product_name FROM products ORDER BY stock_quantity DESC LIMIT 1;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "Which items were included in order number 55?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 55;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 55;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Retrieve the customer list for Kisumu.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kisumu';",
+      "pred_sql": "SELECT DISTINCT c.name AS customer_name\nFROM customers c\nJOIN orders o ON c.id = o.customer_id\nWHERE c.county = 'Kisumu';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Give me the number of orders placed by customer 34.",
+      "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 34;",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 34;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Retrieve the customer list for Uasin Gishu.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Uasin Gishu';",
+      "pred_sql": "SELECT DISTINCT c.name\nFROM customers c\nJOIN orders o ON c.id = o.customer_id\nWHERE c.county = 'Uasin Gishu';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Give me the number of orders placed by customer 36.",
+      "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 36;",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 36;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which customers come from Kiambu?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Kiambu';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Kiambu';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Machakos?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Machakos';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT id FROM customers WHERE county = 'Machakos');",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Which items were included in order number 59?",
+      "gold_sql": "SELECT p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = 59;",
+      "pred_sql": "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id WHERE oi.order_id = 59;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Machakos.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Machakos';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-12-31';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Kilifi?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kilifi';",
+      "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Kilifi';",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "How much have customers in Nairobi spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Nairobi';",
+      "pred_sql": "SELECT SUM(orders.total_amount) FROM orders JOIN customers ON orders.customer_id = customers.id WHERE customers.county = 'Nairobi';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Kisumu.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Kisumu';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-12-31';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Retrieve the customer list for Nyeri.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nyeri';",
+      "pred_sql": "SELECT id, name FROM customers WHERE county = 'Nyeri';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "What is the customer count for Nakuru?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nakuru';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Nakuru';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Count all orders recorded in the database.",
+      "gold_sql": "SELECT COUNT(*) FROM orders;",
+      "pred_sql": "SELECT COUNT(*) FROM orders;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Nipe bei ya Soap bar.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Soap bar';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE name = 'Nipe') AND order_date BETWEEN DATE('now', '-1 month') AND NOW();",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    },
+    {
+      "question": "How much have customers in Machakos spent?",
+      "gold_sql": "SELECT SUM(o.total_amount) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.county = 'Machakos';",
+      "pred_sql": "SELECT SUM(orders.total_amount) AS total_spent\nFROM orders\nJOIN customers ON orders.customer_id = customers.id\nWHERE customers.county = 'Machakos';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which products are priced below KSh 160?",
+      "gold_sql": "SELECT name, unit_price FROM products WHERE unit_price < 160;",
+      "pred_sql": "SELECT DISTINCT p.name\nFROM products p\nWHERE p.unit_price < 160;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Nipe orodha ya wateja kutoka Nairobi.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nairobi';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT id FROM customers WHERE name = 'Nipe') AND order_date >= DATE('now','-1 month');",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Bread loaf zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Bread loaf';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-01-31' AND total_amount > 50.00;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Retrieve the customer list for Nakuru.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nakuru';",
+      "pred_sql": "SELECT id, name FROM customers WHERE county = 'Nakuru';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Give me the number of orders placed by customer 37.",
+      "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 37;",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 37;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Find the mean value of an order.",
+      "gold_sql": "SELECT AVG(total_amount) FROM orders;",
+      "pred_sql": "SELECT AVG(total_amount) FROM orders;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Ni wateja wangapi kutoka Mombasa?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Mombasa';",
+      "pred_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Mombasa';",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Which customers come from Kisumu?",
+      "gold_sql": "SELECT * FROM customers WHERE county = 'Kisumu';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Kisumu';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Retrieve the customer list for Nairobi.",
+      "gold_sql": "SELECT name, phone FROM customers WHERE county = 'Nairobi';",
+      "pred_sql": "SELECT id, name FROM customers WHERE county = 'Nairobi';",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "Tuna bidhaa ngapi za Rice 1kg zimebaki?",
+      "gold_sql": "SELECT stock_quantity FROM products WHERE name = 'Rice 1kg';",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-01-31' AND total_amount > 1000;",
+      "exact": false,
+      "exec": false,
+      "status": "WRONG"
+    },
+    {
+      "question": "What is the customer count for Nyeri?",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE county = 'Nyeri';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.county = 'Nyeri';",
+      "exact": false,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Give me the number of orders placed by customer 39.",
+      "gold_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 39;",
+      "pred_sql": "SELECT COUNT(*) FROM orders WHERE customer_id = 39;",
+      "exact": true,
+      "exec": true,
+      "status": "EXEC_OK"
+    },
+    {
+      "question": "Nipe bei ya Rice 1kg.",
+      "gold_sql": "SELECT unit_price FROM products WHERE name = 'Rice 1kg';",
+      "pred_sql": "SELECT customers.name FROM customers JOIN orders ON customers.id = orders.customer_id WHERE products.name = 'Rice' AND products.quantity * orders.order_date = 100;",
+      "exact": false,
+      "exec": false,
+      "status": "PARSE_FAIL"
+    }
+  ]
+}
