@@ -47,8 +47,9 @@ SEEDS="1 2 3" ./experiments/run_matrix.sh   # repeat each config per seed
 # → produces experiments/results/summary.md
 ```
 
-The default grid is 18 trainings per seed. Time one run first and trim the
-grid in the script if needed.
+The default grid is 18 trainings per seed. The full-data size is read from
+`train.json` at runtime, and benchmark-v2 outputs use separate `_bench2_` names
+so older results are not overwritten. Time one run first and trim the grid if needed.
 
 ---
 
@@ -61,7 +62,7 @@ can be passed by memorisation alone:
 |------|-------|----------------------------|
 | `held_out.json` | new phrasings, entities seen in training | often yes |
 | `held_out_entity.json` | new phrasings **and** unseen counties, products, ids, thresholds | no |
-| `held_out_novel.json` | query shapes never trained on (GROUP BY, NOT IN, arithmetic) | no |
+| `held_out_novel.json` | 30 compositional cases (HAVING, correlated subqueries, CASE, scalar aggregates and date grouping) | no exact SQL overlap intended |
 
 Report the entity and novel sets as the real generalisation numbers. The
 paraphrase set mostly measures robustness to wording. Execution accuracy is
@@ -99,7 +100,7 @@ scripts/
 |-------------------------|-----------------------------------------------|
 | No discrete GPU         | Pure CPU, `device_map="cpu"`, float32         |
 | 8–16 GB RAM             | Default model = **0.5B**; batch size = 1      |
-| Training time           | Tiny data (100–366 examples), 3 epochs        |
+| Training time           | Tiny data (100–full generated set), 3 epochs        |
 | bitsandbytes / QLoRA    | Omitted – needs CUDA. Use classic LoRA        |
 
 If you later get access to a GPU, you can switch to `Qwen2.5-1.5B-Instruct` and add `bitsandbytes` + 4-bit loading.
@@ -112,7 +113,7 @@ If you later get access to a GPU, you can switch to `Qwen2.5-1.5B-Instruct` and 
 2. Best LoRA configuration and its scores.
 3. Effect of **rank** (r=4 / 8 / 16) – look for overfitting on small data.
 4. Effect of **learning rate** – high LR often increases parse failures.
-5. Effect of **data size** (100 → 250 → 366).
+5. Effect of **data size** (100 → 250 → full generated training set).
 6. Failures: runs that got worse than baseline, unstable loss, OOM, etc.
 7. Qualitative examples of wins and remaining error modes (wrong joins, Swahili questions, etc.).
 

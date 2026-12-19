@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Turn the individual result JSONs into a readable markdown summary.
-
-Works with the new multi-split format produced by src/evaluate.py:
-  results["splits"]["held_out" | "held_out_entity" | "held_out_novel"]
-"""
-
+"""Summarize per-run results and aggregate repeated seeds (mean +/- sample SD)."""
 from __future__ import annotations
 
 import json
+import re
+import statistics
+from collections import defaultdict
 from pathlib import Path
 
 RESULTS = Path("experiments/results")
@@ -17,87 +15,144 @@ SPLIT_ORDER = ["held_out", "held_out_entity", "held_out_novel"]
 SPLIT_LABEL = {
     "held_out": "paraphrase",
     "held_out_entity": "entity",
-    "held_out_novel": "novel",
+    "held_out_novel": "compositional",
 }
+RUN_RE = re.compile(
+    r"^r(?P<rank>\d+)_lr(?P<lr>.+?)_n(?P<size>\d+)"
+    r"(?:_b(?P<benchmark>[A-Za-z0-9.-]+))?_s(?P<seed>\d+)$"
+)
+
+
+def percentage(count, n):
+    return round(100.0 * count / n, 4) if n else 0.0
 
 
 def load_results():
     rows = []
-    for f in sorted(RESULTS.glob("*.json")):
-        data = json.loads(f.read_text(encoding="utf-8"))
-        name = f.stem
+    for path in sorted(RESULTS.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        name = path.stem
+        match = RUN_RE.match(name)
+        run = match.groupdict() if match else {}
         splits = data.get("splits")
 
-        if splits:  # new multi-split format
+        if splits:
             for split_name in SPLIT_ORDER:
-                s = splits.get(split_name)
-                if not s:
+                result = splits.get(split_name)
+                if not result:
                     continue
-                lo, hi = s.get("execution_accuracy_ci95", (None, None))
+                n = result.get("n", 0)
+                lo, hi = result.get("execution_accuracy_ci95", (None, None))
                 rows.append({
                     "name": name,
                     "split": SPLIT_LABEL.get(split_name, split_name),
-                    "n": s.get("n", 0),
-                    "exact": s.get("exact_match_pct", 0),
-                    "exec": s.get("execution_accuracy_pct", 0),
+                    "n": n,
+                    "exact": percentage(result.get("exact_match", 0), n),
+                    "exec": percentage(result.get("execution_accuracy", 0), n),
                     "ci": f"{lo}-{hi}" if lo is not None else "",
-                    "parse_fail": s.get("parse_failures_pct", 0),
-                    "few_shot": data.get("few_shot", 0),
+                    "parse_fail": percentage(result.get("parse_failures", 0), n),
+                    "seed": run.get("seed"),
+                    "group": (
+                        f"r{run['rank']}_lr{run['lr']}_n{run['size']}"
+                        f"_b{run.get('benchmark') or 'legacy'}"
+                        if match else None
+                    ),
                 })
-        else:  # legacy single-split format (fallback)
+        else:
+            n = data.get("n", 0)
             rows.append({
                 "name": name,
                 "split": "legacy",
-                "n": data.get("n", 0),
+                "n": n,
                 "exact": data.get("exact_match_pct", 0),
                 "exec": data.get("execution_accuracy_pct", 0),
                 "ci": "",
                 "parse_fail": data.get("parse_failures_pct", 0),
-                "few_shot": 0,
+                "seed": None,
+                "group": None,
             })
     return rows
 
 
+def aggregate_runs(rows):
+    groups = defaultdict(list)
+    for row in rows:
+        if row["group"] and row["seed"] is not None:
+            groups[(row["group"], row["split"])].append(row)
+
+    aggregates = []
+    for (name, split), items in sorted(groups.items()):
+        if len(items) < 2:
+            continue
+        values = {}
+        for metric in ("exec", "exact", "parse_fail"):
+            samples = [item[metric] for item in items]
+            values[metric] = (
+                f"{statistics.mean(samples):.1f} +/- {statistics.stdev(samples):.1f}"
+            )
+        aggregates.append({
+            "name": name,
+            "split": split,
+            "seeds": ", ".join(sorted(item["seed"] for item in items)),
+            **values,
+        })
+    return aggregates
+
+
 def main():
     rows = load_results()
+    aggregates = aggregate_runs(rows)
 
     lines = [
-        "# Experiment Summary – LoRA Text-to-SQL (Kenyan SME)",
+        "# Experiment Summary - LoRA Text-to-SQL (Kenyan SME)",
         "",
         "Hardware target: Lenovo ThinkPad X390 Yoga (CPU only).",
         "Base model: Qwen2.5-0.5B-Instruct.",
         "",
-        "Splits:",
-        "- **paraphrase** (`held_out`) – new wording, entities seen in training",
-        "- **entity** (`held_out_entity`) – unseen counties / products / ids",
-        "- **novel** (`held_out_novel`) – query shapes never seen in training",
+        "Benchmark note: rows with `_bbench2_` use benchmark v2; older rows are retained for historical comparison.",
         "",
         "| Run | Split | N | Exact % | Exec % | 95% CI | Parse-fail % |",
         "|-----|-------|---|---------|--------|--------|--------------|",
     ]
 
-    for r in rows:
+    for row in rows:
         lines.append(
-            f"| `{r['name']}` | {r['split']} | {r['n']} | "
-            f"{r['exact']} | {r['exec']} | {r['ci']} | {r['parse_fail']} |"
+            f"| `{row['name']}` | {row['split']} | {row['n']} | "
+            f"{row['exact']:.1f} | {row['exec']:.1f} | {row['ci']} | "
+            f"{row['parse_fail']:.1f} |"
         )
+
+    lines.extend(["", "## Multi-seed aggregates (mean +/- sample SD)", ""])
+    if aggregates:
+        lines.extend([
+            "| Configuration | Split | Seeds | Execution % | Exact % | Parse-fail % |",
+            "|---------------|-------|-------|-------------|---------|--------------|",
+        ])
+        for row in aggregates:
+            lines.append(
+                f"| `{row['name']}` | {row['split']} | {row['seeds']} | "
+                f"{row['exec']} | {row['exact']} | {row['parse_fail']} |"
+            )
+    else:
+        lines.append("No configuration has results from at least two seeds yet.")
 
     lines.extend([
         "",
-        "## Notes for the research write-up",
+        "## Interpretation notes",
         "",
-        "- Always report the **zero-shot** and **few-shot** baselines first.",
-        "- Treat **entity** and **novel** as the real generalisation numbers.",
-        "- The paraphrase set mostly measures robustness to wording.",
-        "- Look for non-monotonic effects of rank (r=16 can overfit on tiny data).",
-        "- High learning rates often increase parse failures.",
-        "- Document runs that did worse than baseline or diverged – that is research.",
-        "- With ~30–80 examples per split, a difference of a few points is within noise; prefer multi-seed results.",
+        "- Report zero-shot and few-shot baselines before fine-tuned results.",
+        "- The entity split tests unseen values with familiar query templates; it is not a structural SQL holdout.",
+        "- The compositional split tests combinations such as HAVING, correlated subqueries, CASE, scalar aggregates and date grouping.",
+        "- The paraphrase split measures wording robustness; inspect gold-question ambiguity before attributing failures to the model.",
+        "- Compare multi-seed means and standard deviations before claiming a configuration is better.",
+        "- Preserve failed and regressed runs as part of the experiment record.",
         "",
     ])
 
+    RESULTS.mkdir(parents=True, exist_ok=True)
     OUT_MD.write_text("\n".join(lines), encoding="utf-8")
     print(f"Wrote {OUT_MD}")
+    print(f"Individual rows: {len(rows)}; multi-seed aggregates: {len(aggregates)}")
 
 
 if __name__ == "__main__":

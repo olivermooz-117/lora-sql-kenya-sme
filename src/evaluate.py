@@ -90,7 +90,7 @@ def load_model_and_tokenizer(model_path: str):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     path = Path(model_path)
-    kwargs = dict(torch_dtype=torch.float32, device_map="cpu",
+    kwargs = dict(dtype=torch.float32, device_map="cpu",
                   trust_remote_code=True, low_cpu_mem_usage=True)
     if (path / "adapter_config.json").exists():
         cfg = json.loads((path / "adapter_config.json").read_text())

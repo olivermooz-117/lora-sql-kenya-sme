@@ -5,12 +5,13 @@ Compatible with TRL 1.19.x
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 import torch
 from datasets import Dataset
 from peft import LoraConfig, TaskType, get_peft_model
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
 from trl import SFTConfig, SFTTrainer
 
 from src.config import TrainConfig
@@ -89,6 +90,8 @@ def main():
     output_dir = Path(cfg.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    set_seed(cfg.seed)
+
     print("=" * 60)
     print("LoRA TEXT-TO-SQL TRAINING")
     print(f"Model          : {cfg.model_name}")
@@ -134,12 +137,13 @@ def main():
     train_ds = load_data(cfg.train_file, cfg.max_train_samples)
     print(f"\nTraining examples: {len(train_ds)}")
 
-    # Approximate total optimization steps so we can convert warmup_ratio → warmup_steps
-    steps_per_epoch = max(1, len(train_ds) // (
+    # Include the final partial gradient-accumulation batch.
+    effective_batch_size = (
         cfg.per_device_train_batch_size * cfg.gradient_accumulation_steps
-    ))
+    )
+    steps_per_epoch = max(1, math.ceil(len(train_ds) / effective_batch_size))
     total_steps = steps_per_epoch * cfg.num_epochs
-    warmup_steps = max(1, int(total_steps * cfg.warmup_ratio))
+    warmup_steps = max(1, math.ceil(total_steps * cfg.warmup_ratio))
 
     print(f"Approx steps/epoch : {steps_per_epoch}")
     print(f"Total steps        : {total_steps}")

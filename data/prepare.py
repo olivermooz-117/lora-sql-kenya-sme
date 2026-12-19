@@ -117,10 +117,10 @@ FAMILIES = {
         "county",
         "SELECT * FROM customers WHERE county = '{e}';",
         [
-            "Show me every customer from {e} county.",
-            "Return all customer records for {e}.",
+            "Show every customer record, including ID, name, phone and county, for {e}.",
+            "Return the complete customer records for {e}, with all stored fields.",
         ],
-        ["Which customers come from {e}?"],
+        ["Return complete customer records (ID, name, phone and county) for {e}."],
     ),
     "swahili_customer_count": (
         "county",
@@ -168,7 +168,7 @@ FAMILIES = {
             "Show remaining stock for {e}.",
             "Stock ya {e} imebaki ngapi?",
         ],
-        ["Tuna bidhaa ngapi za {e} zimebaki?"],
+        ["Ni idadi gani ya vipande vya {e} vilivyobaki stoo?"],
     ),
     "customer_order_count": (
         "customer",
@@ -263,31 +263,70 @@ FIXED_HELD = [
      "SELECT COUNT(*) FROM orders;"),
 ]
 
-# Novel query shapes that never appear in training
+# Compositional SQL holdout: patterns not represented in the training templates.
+# This is deliberately larger than the original 10-row set. It tests combinations
+# such as HAVING, correlated subqueries, CASE, scalar aggregates and date grouping.
 NOVEL_QUERIES = [
-    ("How many products cost more than 200 shillings?",
-     "SELECT COUNT(*) FROM products WHERE unit_price > 200;"),
-    ("List the counties that have more than 3 customers.",
-     "SELECT county, COUNT(*) AS cnt FROM customers GROUP BY county HAVING COUNT(*) > 3;"),
-    ("What is the total quantity of Ugali flour 2kg that has been ordered?",
-     "SELECT SUM(oi.quantity) FROM order_items oi "
-     "JOIN products p ON oi.product_id = p.id WHERE p.name = 'Ugali flour 2kg';"),
-    ("Show customers who have never placed an order.",
-     "SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders);"),
-    ("What is the average unit price of products that are low on stock (under 30)?",
+    ("Which counties have more than three customers?",
+     "SELECT county, COUNT(*) AS customer_count FROM customers GROUP BY county HAVING COUNT(*) > 3;"),
+    ("Show total sales revenue for each county.",
+     "SELECT c.county, SUM(o.total_amount) AS revenue FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.county ORDER BY revenue DESC;"),
+    ("What is the total quantity of Ugali flour 2kg that has been sold?",
+     "SELECT SUM(oi.quantity) FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE p.name = 'Ugali flour 2kg';"),
+    ("Which customers have never placed an order?",
+     "SELECT c.id, c.name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);"),
+    ("What is the average price of products with fewer than 30 units in stock?",
      "SELECT AVG(unit_price) FROM products WHERE stock_quantity < 30;"),
-    ("List the top 3 customers by total amount spent.",
-     "SELECT c.name, SUM(o.total_amount) AS spent FROM customers c "
-     "JOIN orders o ON c.id = o.customer_id GROUP BY c.id ORDER BY spent DESC LIMIT 3;"),
-    ("How many distinct products appear in order items?",
+    ("List the three customers with the highest total order spend.",
+     "SELECT c.name, SUM(o.total_amount) AS total_spend FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY total_spend DESC LIMIT 3;"),
+    ("How many different products have been sold?",
      "SELECT COUNT(DISTINCT product_id) FROM order_items;"),
-    ("Find products that have never been ordered.",
-     "SELECT name FROM products WHERE id NOT IN (SELECT product_id FROM order_items);"),
-    ("What is the total revenue from orders placed in the first half of 2025?",
+    ("Which products have never appeared in an order?",
+     "SELECT p.name FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id);"),
+    ("Calculate revenue from orders placed before July 2025.",
      "SELECT SUM(total_amount) FROM orders WHERE order_date < '2025-07-01';"),
-    ("Show the product name and total quantity sold for every product.",
-     "SELECT p.name, SUM(oi.quantity) AS total_qty FROM products p "
-     "JOIN order_items oi ON p.id = oi.product_id GROUP BY p.id ORDER BY total_qty DESC;"),
+    ("For every product, show the quantity sold, including products never sold.",
+     "SELECT p.name, COALESCE(SUM(oi.quantity), 0) AS quantity_sold FROM products p LEFT JOIN order_items oi ON oi.product_id = p.id GROUP BY p.id, p.name ORDER BY quantity_sold DESC;"),
+    ("How many orders are above the average order value?",
+     "SELECT COUNT(*) FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders);"),
+    ("Which products cost more than the average product price?",
+     "SELECT name, unit_price FROM products WHERE unit_price > (SELECT AVG(unit_price) FROM products) ORDER BY unit_price DESC;"),
+    ("Show monthly revenue from orders, from earliest to latest month.",
+     "SELECT strftime('%Y-%m', order_date) AS order_month, SUM(total_amount) AS revenue FROM orders GROUP BY order_month ORDER BY order_month;"),
+    ("Which customers have placed more than one order?",
+     "SELECT c.id, c.name, COUNT(o.id) AS order_count FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name HAVING COUNT(o.id) > 1 ORDER BY order_count DESC;"),
+    ("How many orders contain at least two different products?",
+     "SELECT COUNT(*) FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(DISTINCT product_id) >= 2);"),
+    ("Classify products by stock level as low, medium or high and count each group.",
+     "SELECT CASE WHEN stock_quantity < 20 THEN 'low' WHEN stock_quantity < 50 THEN 'medium' ELSE 'high' END AS stock_band, COUNT(*) AS product_count FROM products GROUP BY stock_band ORDER BY stock_band;"),
+    ("What is the total value of the stock currently held across all products?",
+     "SELECT SUM(unit_price * stock_quantity) AS inventory_value FROM products;"),
+    ("Which products have appeared in at least two different orders?",
+     "SELECT p.name, COUNT(DISTINCT oi.order_id) AS order_count FROM products p JOIN order_items oi ON oi.product_id = p.id GROUP BY p.id, p.name HAVING COUNT(DISTINCT oi.order_id) >= 2 ORDER BY order_count DESC;"),
+    ("How many products are both low in stock and priced above the average price?",
+     "SELECT COUNT(*) FROM products WHERE stock_quantity < 30 AND unit_price > (SELECT AVG(unit_price) FROM products);"),
+    ("What is the average total spend per customer who has placed an order?",
+     "SELECT AVG(customer_spend) FROM (SELECT customer_id, SUM(total_amount) AS customer_spend FROM orders GROUP BY customer_id);"),
+    ("Which orders have line-item values adding up to more than 500 shillings?",
+     "SELECT oi.order_id, SUM(oi.quantity * oi.unit_price) AS line_total FROM order_items oi GROUP BY oi.order_id HAVING SUM(oi.quantity * oi.unit_price) > 500 ORDER BY line_total DESC;"),
+    ("How many customers have made purchases in at least two different months?",
+     "SELECT COUNT(*) FROM (SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(DISTINCT strftime('%Y-%m', order_date)) >= 2);"),
+    ("Show the number of orders and total revenue for each month.",
+     "SELECT strftime('%Y-%m', order_date) AS order_month, COUNT(*) AS order_count, SUM(total_amount) AS revenue FROM orders GROUP BY order_month ORDER BY order_month;"),
+    ("Which customers have spent more than the average spend per customer?",
+     "SELECT c.name, SUM(o.total_amount) AS customer_spend FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name HAVING SUM(o.total_amount) > (SELECT AVG(customer_spend) FROM (SELECT SUM(total_amount) AS customer_spend FROM orders GROUP BY customer_id)) ORDER BY customer_spend DESC;"),
+    ("Show the five products that generated the most sales revenue.",
+     "SELECT p.name, SUM(oi.quantity * oi.unit_price) AS product_revenue FROM products p JOIN order_items oi ON oi.product_id = p.id GROUP BY p.id, p.name ORDER BY product_revenue DESC LIMIT 5;"),
+    ("How many customers have not made any purchases?",
+     "SELECT COUNT(*) FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);"),
+    ("How many products have not been sold at all?",
+     "SELECT COUNT(*) FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id);"),
+    ("For each county, compare customer count with total order revenue.",
+     "SELECT c.county, COUNT(DISTINCT c.id) AS customer_count, COALESCE(SUM(o.total_amount), 0) AS revenue FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.county ORDER BY revenue DESC;"),
+    ("Which orders contain at least one line item with a quantity of four or more?",
+     "SELECT o.id, o.total_amount FROM orders o WHERE EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.quantity >= 4) ORDER BY o.id;"),
+    ("What is the average number of different products per order?",
+     "SELECT AVG(product_count) FROM (SELECT order_id, COUNT(DISTINCT product_id) AS product_count FROM order_items GROUP BY order_id);"),
 ]
 
 
@@ -311,14 +350,16 @@ def create_db() -> None:
     for i in range(1, N_CUSTOMERS + 1):
         name = f"{random.choice(FIRST_NAMES)} {random.choice(LAST_NAMES)}"
         phone = make_phone()
-        county = random.choice(COUNTIES)
+        # Four customers per county makes county-level holdouts testable.
+        county = COUNTIES[(i - 1) % len(COUNTIES)]
         cur.execute(
             "INSERT INTO customers (id, name, phone, county) VALUES (?, ?, ?, ?)",
             (i, name, phone, county),
         )
 
     for i, (pname, price) in enumerate(PRODUCTS, 1):
-        stock = random.randint(5, 120)
+        # Guarantee non-empty low-stock gold queries at thresholds 10/12/15/18/20.
+        stock = [5, 12, 18][i - 1] if i <= 3 else random.randint(20, 120)
         cur.execute(
             "INSERT INTO products (id, name, unit_price, stock_quantity) VALUES (?, ?, ?, ?)",
             (i, pname, price, stock),
@@ -327,15 +368,17 @@ def create_db() -> None:
     order_id = 1
     item_id = 1
     for _ in range(N_ORDERS):
-        cust_id = random.randint(1, N_CUSTOMERS)
+        # Reserve the final two customers for the never-ordered holdout queries.
+        cust_id = random.randint(1, N_CUSTOMERS - 2)
         day = random.randint(1, 28)
         month = random.randint(1, 11)
         date = f"2025-{month:02d}-{day:02d}"
-        n_items = random.randint(1, 4)
+        n_items = random.randint(2, 4)
         total = 0.0
         items = []
-        for _ in range(n_items):
-            pid = random.randint(1, len(PRODUCTS))
+        # Sample distinct sold products; the final two catalogue items stay unsold.
+        product_ids = random.sample(range(1, len(PRODUCTS) - 1), n_items)
+        for pid in product_ids:
             qty = random.randint(1, 5)
             price = PRODUCTS[pid - 1][1]
             total += qty * price
@@ -433,54 +476,105 @@ def write_json(path: Path, data: list) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def validate_gold_examples(records_by_split: dict[str, list[dict]]) -> dict:
+    """Execute every gold query against a read-only DB and reject empty results."""
+    uri = DB.resolve().as_uri() + "?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    checked = 0
+    try:
+        for split_name, records in records_by_split.items():
+            for index, record in enumerate(records, 1):
+                sql = record["sql"].strip()
+                if not sql.upper().startswith("SELECT"):
+                    raise ValueError(
+                        f"{split_name}[{index}] is not a SELECT query: {sql}"
+                    )
+                try:
+                    rows = conn.execute(sql).fetchall()
+                except sqlite3.Error as exc:
+                    raise ValueError(
+                        f"Gold SQL failed in {split_name}[{index}] "
+                        f"({record['question']}): {exc}\nSQL: {sql}"
+                    ) from exc
+                if not rows:
+                    raise ValueError(
+                        f"Gold SQL returned zero rows in {split_name}[{index}] "
+                        f"({record['question']}).\nSQL: {sql}"
+                    )
+                if all(all(value is None for value in row) for row in rows):
+                    raise ValueError(
+                        f"Gold SQL returned only NULL values in {split_name}[{index}] "
+                        f"({record['question']}).\nSQL: {sql}"
+                    )
+                checked += 1
+    finally:
+        conn.close()
+    return {"gold_queries_checked": checked, "all_execute": True, "no_empty_results": True}
+
+
 def main() -> None:
-    print("Building synthetic Kenyan SME dataset (three held-out sets)...")
+    print("Building synthetic Kenyan SME benchmark v2...")
     create_db()
 
     train, held_para, held_ent, held_novel = build_splits()
+    records_by_split = {
+        "train": train,
+        "held_out": held_para,
+        "held_out_entity": held_ent,
+        "held_out_novel": held_novel,
+    }
 
-    write_json(RAW / "train.json", train)
-    write_json(RAW / "held_out.json", held_para)
-    write_json(RAW / "held_out_entity.json", held_ent)
-    write_json(RAW / "held_out_novel.json", held_novel)
+    # Fail fast before writing split files if any gold SQL is invalid or empty.
+    validation = validate_gold_examples(records_by_split)
 
-    # Manifest + basic leakage checks
     train_q = {normalize(x["question"]) for x in train}
-    para_q = {normalize(x["question"]) for x in held_para}
-    ent_q = {normalize(x["question"]) for x in held_ent}
-    novel_q = {normalize(x["question"]) for x in held_novel}
+    question_overlaps = {
+        "held_out": len(train_q & {normalize(x["question"]) for x in held_para}),
+        "held_out_entity": len(train_q & {normalize(x["question"]) for x in held_ent}),
+        "held_out_novel": len(train_q & {normalize(x["question"]) for x in held_novel}),
+    }
+    if any(question_overlaps.values()):
+        raise ValueError(f"Exact question leakage detected: {question_overlaps}")
 
-    overlap_para = train_q & para_q
-    overlap_ent = train_q & ent_q
-    overlap_novel = train_q & novel_q
+    train_sql = {normalize(x["sql"]) for x in train}
+    sql_overlaps = {
+        name: len(train_sql & {normalize(x["sql"]) for x in records})
+        for name, records in records_by_split.items() if name != "train"
+    }
 
     manifest = {
+        "benchmark_version": "v2",
         "seed": SEED,
         "n_train": len(train),
         "n_held_out": len(held_para),
         "n_held_out_entity": len(held_ent),
         "n_held_out_novel": len(held_novel),
-        "overlap_questions_with_train": {
-            "held_out": len(overlap_para),
-            "held_out_entity": len(overlap_ent),
-            "held_out_novel": len(overlap_novel),
-        },
-        "note": "held_out = paraphrase (entities seen). "
-                "held_out_entity = unseen entities. "
-                "held_out_novel = new query shapes.",
+        "overlap_questions_with_train": question_overlaps,
+        "exact_normalized_sql_overlap_with_train": sql_overlaps,
+        "validation": validation,
+        "note": (
+            "held_out = paraphrase robustness; held_out_entity = unseen entities "
+            "with familiar query templates; held_out_novel = compositional SQL "
+            "patterns including HAVING, correlated subqueries, CASE, scalar "
+            "aggregates and date grouping. Exact SQL overlap is reported, but "
+            "is not a substitute for AST-level structural leakage analysis."
+        ),
     }
+
+    write_json(RAW / "train.json", train)
+    write_json(RAW / "held_out.json", held_para)
+    write_json(RAW / "held_out_entity.json", held_ent)
+    write_json(RAW / "held_out_novel.json", held_novel)
     write_json(RAW / "dataset_manifest.json", manifest)
 
     print(f"Wrote {len(train)} train examples")
     print(f"  held_out.json         : {len(held_para)} (paraphrase)")
     print(f"  held_out_entity.json  : {len(held_ent)} (unseen entities)")
-    print(f"  held_out_novel.json   : {len(held_novel)} (novel shapes)")
-    print(f"Manifest written to data/raw/dataset_manifest.json")
-    if overlap_para or overlap_ent or overlap_novel:
-        print("WARNING: some question overlap detected – check manifest")
-    else:
-        print("No exact question overlap with train set.")
-    print("Done.")
+    print(f"  held_out_novel.json   : {len(held_novel)} (compositional SQL)")
+    print(f"Validated {validation['gold_queries_checked']} gold queries; no empty results.")
+    print("No exact question overlap with the training set.")
+    print("Manifest written to data/raw/dataset_manifest.json")
+    print("Benchmark v2 data generation complete.")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,8 @@ data/raw/*
 !data/raw/.gitkeep
 experiments/results/*
 !experiments/results/.gitkeep
+!experiments/results/summary.md
+*.bak.benchmark-v2
 adapters/
 outputs/
 wandb/

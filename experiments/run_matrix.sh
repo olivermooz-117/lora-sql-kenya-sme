@@ -18,28 +18,31 @@ mkdir -p experiments/results adapters
 
 RANKS=(4 8 16)
 LRS=(0.0001 0.0002)
-SIZES=(100 250 366)          # 366 = all training examples
+BENCHMARK_TAG="${BENCHMARK_TAG:-bench2}"
 SEEDS=(${SEEDS:-42})
 
-echo ">>> Building data (always regenerated: it is deterministic)..."
+echo ">>> Building benchmark ${BENCHMARK_TAG} data..."
 python data/prepare.py
+TRAIN_SIZE="$(python -c 'import json; print(len(json.load(open("data/raw/train.json", encoding="utf-8"))))')"
+SIZES=(100 250 "$TRAIN_SIZE")
+echo ">>> Training sizes: ${SIZES[*]} (full train set: ${TRAIN_SIZE})"
 
-if [[ ! -f experiments/results/baseline.json ]]; then
-  echo ">>> Zero-shot baseline..."
-  python -m src.evaluate --model Qwen/Qwen2.5-0.5B-Instruct \
-    --out experiments/results/baseline.json
+BASELINE="experiments/results/baseline_${BENCHMARK_TAG}.json"
+FEWSHOT="experiments/results/fewshot5_${BENCHMARK_TAG}.json"
+if [[ ! -f "$BASELINE" ]]; then
+  echo ">>> Zero-shot baseline (${BENCHMARK_TAG})..."
+  python -m src.evaluate --model Qwen/Qwen2.5-0.5B-Instruct --out "$BASELINE"
 fi
-if [[ ! -f experiments/results/fewshot5.json ]]; then
-  echo ">>> 5-shot baseline..."
-  python -m src.evaluate --model Qwen/Qwen2.5-0.5B-Instruct --few-shot 5 \
-    --out experiments/results/fewshot5.json
+if [[ ! -f "$FEWSHOT" ]]; then
+  echo ">>> 5-shot baseline (${BENCHMARK_TAG})..."
+  python -m src.evaluate --model Qwen/Qwen2.5-0.5B-Instruct --few-shot 5 --out "$FEWSHOT"
 fi
 
 for seed in "${SEEDS[@]}"; do
   for r in "${RANKS[@]}"; do
     for lr in "${LRS[@]}"; do
       for n in "${SIZES[@]}"; do
-        name="r${r}_lr${lr}_n${n}_s${seed}"
+        name="r${r}_lr${lr}_n${n}_b${BENCHMARK_TAG}_s${seed}"
         outdir="adapters/${name}"
         result="experiments/results/${name}.json"
 

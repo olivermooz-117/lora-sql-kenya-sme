@@ -1,16 +1,19 @@
-# CPU-friendly stack for ThinkPad X390 Yoga (no discrete GPU)
-# Install torch first for your platform: https://pytorch.org (CPU version)
+# CPU-friendly stack for the Qwen + PEFT + TRL SFT training path.
+# Install the CPU PyTorch wheel first (see https://pytorch.org).
+# These floors match the APIs used by src/train.py; TRL is pinned to the
+# version exercised by the current training implementation.
 
-torch>=2.2.0
-transformers>=4.46.0
-datasets>=3.0.0
+torch>=2.6.0
+transformers>=4.56.2
+datasets>=4.7.0
 peft>=0.13.0
-accelerate>=1.0.0
+accelerate>=1.12.0
+trl==1.19.0
 sqlparse>=0.5.0
 pandas>=2.0.0
 scikit-learn>=1.5.0
 tqdm>=4.66.0
 numpy>=1.26.0
 
-# Optional (GPU only – skip on pure CPU ThinkPad):
+# Optional (GPU only – skip on a pure CPU ThinkPad):
 # bitsandbytes>=0.44.0
