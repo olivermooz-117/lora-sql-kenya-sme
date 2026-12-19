@@ -415,11 +415,15 @@ def needs_order(question: str, sql: str) -> bool:
     return bool(ORDER_CUE.search(question)) and "order by" in sql.lower()
 
 
-def add(records: list, question: str, sql: str, family: str) -> None:
+def add(records: list, question: str, sql: str, family: str, template: str | None = None) -> None:
+    """`template` is the phrasing before the entity is filled in. It lets
+    results be grouped by phrasing: examples that differ only by entity fail
+    or pass together, so they are not independent samples."""
     records.append({
         "question": question,
         "sql": sql,
         "family": family,
+        "template": template or question,
         "ordered": needs_order(question, sql),
     })
 
@@ -437,22 +441,22 @@ def build_splits():
         for e in train_ents:
             sql = sql_tmpl.format(e=e)
             for q in train_phrasings:
-                add(train, q.format(e=e), sql, family)
+                add(train, q.format(e=e), sql, family, q)
 
         # Paraphrase held-out (seen entities + new phrasing)
         for e in train_ents[:6]:          # limit size
             sql = sql_tmpl.format(e=e)
             for q in held_phrasings:
-                add(held_paraphrase, q.format(e=e), sql, family)
+                add(held_paraphrase, q.format(e=e), sql, family, q)
 
         # Entity held-out (unseen entities + new phrasing)
         for e in unseen_ents:
             sql = sql_tmpl.format(e=e)
             for q in held_phrasings:
-                add(held_entity, q.format(e=e), sql, family)
+                add(held_entity, q.format(e=e), sql, family, q)
             # also add one train-style phrasing for variety
             if train_phrasings:
-                add(held_entity, train_phrasings[0].format(e=e), sql, family)
+                add(held_entity, train_phrasings[0].format(e=e), sql, family, train_phrasings[0])
 
     # 2. Fixed business queries
     for q, sql in FIXED_TRAIN:

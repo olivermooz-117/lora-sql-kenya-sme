@@ -15,7 +15,7 @@ data/raw/*
 experiments/results/*
 !experiments/results/.gitkeep
 !experiments/results/summary.md
-*.bak.benchmark-v2
+!experiments/results/breakdown_*.md
 adapters/
 outputs/
 wandb/
@@ -27,3 +27,5 @@ wandb/
 # Keep placeholders
 !data/raw/.gitkeep
 !experiments/results/.gitkeep
+# Keep benchmark-v2 result files
+!experiments/results/*bench2*.json

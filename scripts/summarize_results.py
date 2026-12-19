@@ -49,6 +49,10 @@ def load_results():
                     "n": n,
                     "exact": percentage(result.get("exact_match", 0), n),
                     "exec": percentage(result.get("execution_accuracy", 0), n),
+                    "lenient": (
+                        percentage(result["execution_accuracy_lenient"], n)
+                        if "execution_accuracy_lenient" in result else None
+                    ),
                     "ci": f"{lo}-{hi}" if lo is not None else "",
                     "parse_fail": percentage(result.get("parse_failures", 0), n),
                     "seed": run.get("seed"),
@@ -66,6 +70,7 @@ def load_results():
                 "n": n,
                 "exact": data.get("exact_match_pct", 0),
                 "exec": data.get("execution_accuracy_pct", 0),
+                "lenient": None,
                 "ci": "",
                 "parse_fail": data.get("parse_failures_pct", 0),
                 "seed": None,
@@ -111,14 +116,17 @@ def main():
         "",
         "Benchmark note: rows with `_bbench2_` use benchmark v2; older rows are retained for historical comparison.",
         "",
-        "| Run | Split | N | Exact % | Exec % | 95% CI | Parse-fail % |",
-        "|-----|-------|---|---------|--------|--------|--------------|",
+        "Exec % is strict (headline). Lenient % also accepts extra columns in the prediction; `-` = run predates the metric (use scripts/breakdown.py).",
+        "",
+        "| Run | Split | N | Exact % | Exec % | Lenient % | 95% CI | Parse-fail % |",
+        "|-----|-------|---|---------|--------|-----------|--------|--------------|",
     ]
 
     for row in rows:
         lines.append(
             f"| `{row['name']}` | {row['split']} | {row['n']} | "
-            f"{row['exact']:.1f} | {row['exec']:.1f} | {row['ci']} | "
+            f"{row['exact']:.1f} | {row['exec']:.1f} | "
+            f"{'-' if row['lenient'] is None else format(row['lenient'], '.1f')} | {row['ci']} | "
             f"{row['parse_fail']:.1f} |"
         )
 
