@@ -4,6 +4,7 @@
 # Usage:
 #   ./experiments/run_matrix.sh                 # one seed (42)
 #   SEEDS="1 2 3" ./experiments/run_matrix.sh   # repeat every config per seed
+#   RANKS="8" LRS="0.0002" SIZES="250" SEEDS="1 2 3" ./experiments/run_matrix.sh  # one config
 #
 # TIME ONE RUN FIRST: the default grid is 18 trainings per seed on CPU.
 # Trim RANKS/LRS/SIZES below (or run only the best config with several seeds).
@@ -16,15 +17,15 @@ cd "$(dirname "$0")/.."
 
 mkdir -p experiments/results adapters
 
-RANKS=(4 8 16)
-LRS=(0.0001 0.0002)
+RANKS=(${RANKS:-4 8 16})
+LRS=(${LRS:-0.0001 0.0002})
 BENCHMARK_TAG="${BENCHMARK_TAG:-bench2}"
 SEEDS=(${SEEDS:-42})
 
 echo ">>> Building benchmark ${BENCHMARK_TAG} data..."
 python data/prepare.py
 TRAIN_SIZE="$(python -c 'import json; print(len(json.load(open("data/raw/train.json", encoding="utf-8"))))')"
-SIZES=(100 250 "$TRAIN_SIZE")
+SIZES=(${SIZES:-100 250 $TRAIN_SIZE})
 echo ">>> Training sizes: ${SIZES[*]} (full train set: ${TRAIN_SIZE})"
 
 BASELINE="experiments/results/baseline_${BENCHMARK_TAG}.json"

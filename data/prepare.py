@@ -401,11 +401,26 @@ def create_db() -> None:
     print(f"Created {DB}")
 
 
+# Row order is only part of the correct answer when the question asks for
+# ranking/sorting. Gold queries often carry an ORDER BY for determinism; an
+# answer without it is still correct unless the question demanded an order.
+ORDER_CUE = re.compile(
+    r"\b(top|highest|lowest|most|largest|smallest|cheapest|earliest|latest|"
+    r"alphabetical(ly)?|ascending|descending|sorted|ranked|in order)\b",
+    re.IGNORECASE,
+)
+
+
+def needs_order(question: str, sql: str) -> bool:
+    return bool(ORDER_CUE.search(question)) and "order by" in sql.lower()
+
+
 def add(records: list, question: str, sql: str, family: str) -> None:
     records.append({
         "question": question,
         "sql": sql,
         "family": family,
+        "ordered": needs_order(question, sql),
     })
 
 

@@ -63,11 +63,18 @@ def _norm_row(row):
     return tuple(round(v, 2) if isinstance(v, float) else v for v in row)
 
 
-def results_match(gold_sql: str, gold_rows, pred_rows) -> bool:
-    """Order-insensitive unless the gold query has ORDER BY."""
+def results_match(gold_sql: str, gold_rows, pred_rows, ordered=None) -> bool:
+    """Compare result sets.
+
+    `ordered` comes from the dataset: row order counts only when the question
+    asks for it. If a dataset record has no flag (older data), fall back to the
+    old rule: ordered whenever the gold query has ORDER BY.
+    """
     g = [_norm_row(r) for r in gold_rows]
     p = [_norm_row(r) for r in pred_rows]
-    if "order by" in gold_sql.lower():
+    if ordered is None:
+        ordered = "order by" in gold_sql.lower()
+    if ordered:
         return g == p
     return Counter(g) == Counter(p)
 
@@ -145,7 +152,7 @@ def evaluate_split(model, tokenizer, conn, items, shots, max_new_tokens):
         if pred_rows is None:
             parse_fail += 1
             status = "PARSE_FAIL"
-        elif results_match(gold_sql, gold_rows, pred_rows):
+        elif results_match(gold_sql, gold_rows, pred_rows, item.get("ordered")):
             exec_ok += 1
             status = "EXEC_OK"
         else:
