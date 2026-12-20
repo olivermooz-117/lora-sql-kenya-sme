@@ -18,10 +18,20 @@ Exec % is strict (headline). Lenient % also accepts extra columns in the predict
 | `r8_lr2e-4_n250_bbench2_s1` | paraphrase | 82 | 74.4 | 75.6 | - | 65.3-83.6 | 0.0 |
 | `r8_lr2e-4_n250_bbench2_s1` | entity | 92 | 82.6 | 82.6 | - | 73.6-89.0 | 0.0 |
 | `r8_lr2e-4_n250_bbench2_s1` | compositional | 30 | 6.7 | 13.3 | - | 5.3-29.7 | 50.0 |
+| `r8_lr2e-4_n250_bbench2_s2` | paraphrase | 82 | 76.8 | 78.0 | 81.7 | 67.9-85.6 | 1.2 |
+| `r8_lr2e-4_n250_bbench2_s2` | entity | 92 | 82.6 | 82.6 | 82.6 | 73.6-89.0 | 1.1 |
+| `r8_lr2e-4_n250_bbench2_s2` | compositional | 30 | 6.7 | 20.0 | 20.0 | 9.5-37.3 | 33.3 |
+| `r8_lr2e-4_n250_bbench2_s3` | paraphrase | 82 | 72.0 | 72.0 | 79.3 | 61.4-80.5 | 7.3 |
+| `r8_lr2e-4_n250_bbench2_s3` | entity | 92 | 83.7 | 83.7 | 83.7 | 74.8-89.9 | 1.1 |
+| `r8_lr2e-4_n250_bbench2_s3` | compositional | 30 | 6.7 | 13.3 | 13.3 | 5.3-29.7 | 50.0 |
 
 ## Multi-seed aggregates (mean +/- sample SD)
 
-No configuration has results from at least two seeds yet.
+| Configuration | Split | Seeds | Execution % | Exact % | Parse-fail % |
+|---------------|-------|-------|-------------|---------|--------------|
+| `r8_lr2e-4_n250_bbench2` | compositional | 1, 2, 3 | 15.6 +/- 3.8 | 6.7 +/- 0.0 | 44.4 +/- 9.6 |
+| `r8_lr2e-4_n250_bbench2` | entity | 1, 2, 3 | 83.0 +/- 0.6 | 83.0 +/- 0.6 | 0.7 +/- 0.6 |
+| `r8_lr2e-4_n250_bbench2` | paraphrase | 1, 2, 3 | 75.2 +/- 3.1 | 74.4 +/- 2.4 | 2.8 +/- 3.9 |
 
 ## Interpretation notes
 
