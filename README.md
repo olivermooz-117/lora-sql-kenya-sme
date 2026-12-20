@@ -83,25 +83,36 @@ masked).
 
 ---
 
-## Results so far (benchmark v2, single seed – preliminary)
+## Results so far (benchmark v2, 3 seeds)
 
 Execution accuracy, strict. Base model Qwen2.5-0.5B-Instruct, LoRA r=8,
-lr 2e-4, 250 training examples, 3 epochs, seed 1. Seeds 2 and 3 are pending.
+lr 2e-4, 250 training examples, 3 epochs. Adapter columns are mean +/- sample
+SD over seeds 1, 2 and 3 (baselines are deterministic, single run).
 
-| Split | Zero-shot | 5-shot | LoRA adapter |
-|-------|-----------|--------|--------------|
-| Paraphrase (82) | 32.9% | 45.1% | 75.6% |
-| Unseen entities (92) | 27.2% | 58.7% | 82.6% |
-| Compositional (30) | 20.0% | 13.3% | 13.3% |
+| Split | Zero-shot | 5-shot | LoRA adapter (3 seeds) | Per seed |
+|-------|-----------|--------|------------------------|----------|
+| Paraphrase (82) | 32.9% | 45.1% | **75.2 +/- 3.1%** | 75.6, 78.0, 72.0 |
+| Unseen entities (92) | 27.2% | 58.7% | **83.0 +/- 0.6%** | 82.6, 82.6, 83.7 |
+| Compositional (30) | 20.0% | 13.3% | **15.6 +/- 3.8%** | 13.3, 20.0, 13.3 |
 
-- LoRA clearly helps on templated questions (about +24 to +31 points over 5-shot).
+- LoRA clearly helps on templated questions: about +30 points over 5-shot on
+  paraphrases and +24 on unseen entities. The seed spread (a few points) is far
+  smaller than that gap.
 - It does not help on compositional SQL (HAVING, NOT EXISTS, subqueries, date
-  grouping): 13.3% vs 20.0% zero-shot, within noise at n=30. Half of its
-  compositional predictions are invalid SQL.
-- Failures concentrate in a few phrasings, not in unseen entities. For
-  example "Which items were included in order N?" scores 0/18 for the adapter
-  but 18/18 for 5-shot, while "Show order details for order N" is the reverse.
-  This suggests phrase memorisation; it is a hypothesis to test across seeds.
+  grouping): 15.6% vs 13.3% for 5-shot, indistinguishable at n=30 (95% CIs
+  overlap heavily). 33-50% of its compositional predictions are invalid SQL.
+  Seeds 2 and 3 pass the same four simple queries.
+- Failures concentrate in a few unseen phrasings, not in unseen entities. Each
+  query family has only 2-3 training phrasings, and the paraphrase set uses one
+  further phrasing per family, so the paraphrase score effectively rests on
+  about 14 phrasings. "Which items were included in order N?" passes 0/18, 0/18
+  and 4/18 for the adapter across seeds (5-shot: 18/18), while "Show order
+  details for order N" passes 12/12. "Ni idadi gani ya vipande ... vilivyobaki
+  stoo?" fails for every model, including 5-shot. "Nipe bei ya X" often adds an
+  extra `name` column (lenient scoring recovers it). "How much have customers
+  in X spent?" varies by seed (6/6, 5/6, 1/6).
+- Next experiment: more training phrasings per family with the held-out sets
+  untouched, to test whether the paraphrase gap closes.
 - Per-phrasing tables: `experiments/results/breakdown_*.md`.
 - Superseded benchmark-v1 results are kept in `experiments/archive/legacy_v1/`.
 
